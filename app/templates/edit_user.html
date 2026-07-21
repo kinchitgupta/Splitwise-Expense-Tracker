@@ -1,0 +1,11 @@
+<h2>Edit your details</h2>
+<form method="POST" action="../edit_user/">
+    {% csrf_token %}
+    <p>nickname:<input type="text" name="T1" value="{{data.nickname}}"></p>
+    <p>City:<input type="text" name="T2" value="{{data.address}}"></p>
+    <p>contact:<input type="text" name="T3" value="{{data.contact}}"></p>
+    <p>upi_id:<input type="text" name="T4" value="{{data.upi_id}}"></p>
+    <p>bio:<input type="text" name="T5" value="{{data.bio}}"></p>
+    <p>Email:{{data.email}}</p>
+    <button type="submit">submit</button>
+</form>

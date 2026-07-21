@@ -1,0 +1,12 @@
+<h1>Admin reg</h1>
+<form method="post" action="">
+    {% csrf_token %}
+    <p>name:<input type="text" name="T1"></p>
+    <p>email:<input type="text" name="T2"></p>
+    <p>password:<input type="text" name="T3"></p>
+    <p>confirm password:<input type="text" name="T4"></p>
+    <button type="submit">submit</button>
+</form>
+{% if msg %}
+<p>{{msg}}</p>
+{% endif %}

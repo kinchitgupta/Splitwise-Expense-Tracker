@@ -1,0 +1,33 @@
+<h2>Group Dashboard</h2>
+{% if group %}
+    {{ group.group_name }}<br>
+    {{ group.passkey }}<br>
+{% endif %}
+<hr>
+{% if member %}
+    {% for m in member %}
+        {{m.user.nickname}}<br>
+        {{m.user.email}}<br>
+        {{m.user.contact}}
+        <hr>
+    {% endfor %}
+
+{% endif %}
+{% if expense %}
+    {% for m in expense %}
+        Category:{{m.category}}<br>
+        Spit_Time{{m.time}}<br>
+        Location:{{m.location}}<br>
+        Total Amount:{{m.amount}}<br>
+    {% for s in m.expensesplit_set.all %}
+            {{s.user.nickname}} owns {{s.amount}}<br>
+    {% endfor %}
+<hr>
+{% endfor %}
+{% endif %}
+<form action="../add_expense/" method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="S1" value="{{group.group_id}}">
+                <button type="submit">Add Expense</button>
+            </form>
+<a href="../../user_dashboard/">BAck TO Dashboard</a>

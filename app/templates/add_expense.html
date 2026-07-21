@@ -1,0 +1,60 @@
+<h2>Add Expense</h2>
+<form method="POST" action="../add_expense1/">
+    {% csrf_token %}
+    <input type="hidden" name="H1" value="{{group.group_id}}">
+    <p>Category:<input type="text" name="T1"></p>
+    <p>Location:<input type="text" name="T2"></p>
+    <p>Amount:<input type="number" name="T3"></p>
+    <p>
+        Split Type:
+        <select name="split" id="split" onchange="toggleCustom()">
+            <option value="equal">Equal</option>
+            <option value="custom">Custom</option>
+        </select>
+    </p>
+    <div id="custom" style="display: none">
+        <h3>Custom Split</h3>
+            {% for m in member %}
+            <div>
+                <input type="checkbox" name="users[]"
+                       id="chk_{{m.user.user_id}}" value="{{m.user.user_id}}"
+                        disabled>
+                {{m.user.nickname}}
+                <input type="number" step="0.01"
+                        name= "amount_{{m.user.user_id}}"
+                        id="amt_{{m.user.user_id}}"
+                        placeholder="Amount"
+                        oninput="syncCheckbox('{{m.user.user_id}}')">
+            </div>
+        {% endfor %}
+    </div>
+
+    <button type="submit">Submit</button>
+</form>
+
+    {{msg}}
+
+<script>
+    function toggleCustom(){
+        var split = document.getElementById("split").value;
+        var section = document.getElementById("custom");
+
+        if (split === "custom")
+        {
+            section.style.display = "block";
+        }
+        else
+        {
+            section.style.display = "none";
+        }
+        window.onload = toggleCustom;
+    }
+    function syncCheckbox(id){
+         var amtField = document.getElementById("amt_"+id);
+         var chk = document.getElementById("chk_"+id);
+         var val = parseFloat(amtField.value);
+
+         chk.checked = !isNaN(val) && val > 0;
+    }
+
+</script>

@@ -1,0 +1,8 @@
+<h2>Passkey To Join</h2>
+<form method="post" action="../join_group/">
+    {% csrf_token %}
+    <p>Passcode:<input type="text" name="T2" required></p>
+    <button type="submit">Submit</button>
+</form>
+
+{{msg}}

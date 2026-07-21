@@ -1,0 +1,19 @@
+<h1>Registration</h1>
+
+<form method="POST" action="../user_reg/">
+    {% csrf_token %}
+    <p>nickname:<input type="text" name="T1"></p>
+    <p>City:<input type="text" name="T2"></p>
+    <p>contact:<input type="text" name="T3"></p>
+    <p>UPI:<input type="text" name="T4"></p>
+    <p>Bio:<input type="text" name="T5"></p>
+    <p>email:<input type="text" name="T6"></p>
+    <p>password:<input type="text" name="T7"></p>
+    <p>confirm password:<input type="text" name="T8"></p>
+
+    <button type="submit">submit</button>
+</form>
+{% if msg %}
+    {{msg}}
+    <a href = "../login/">Login Yourself</a>
+{% endif %}

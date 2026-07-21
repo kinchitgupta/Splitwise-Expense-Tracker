@@ -1,0 +1,10 @@
+<h2>Update group details</h2>
+<form action="../update_group1/" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="Q1" value="{{gid.group_id}}">
+    <p>Group Name:<input type="text" name="T1" value="{{gid.group_name}}"></p>
+    <p>Passcode:<input type="text" name="T2" value="{{gid.passkey}}"></p>
+    <button type="submit" >Update Group</button>
+</form>
+
+{{msg}}

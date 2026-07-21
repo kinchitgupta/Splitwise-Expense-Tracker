@@ -1,0 +1,12 @@
+<h1>Create Group</h1>
+<form method="POST" action="../create_group1/">
+    {% csrf_token %}
+    <input type = 'hidden' name='H2' value='{{data.user_id}}'>
+    <p>Group_Name:<input type="text" name="T1"></p>
+    <p>Enter Passcode:<input type="text" name="T2"></p>
+    <p>Confirm Passcode:<input type="text" name="T3"></p>
+    <button type="submit">Create Group</button>
+</form>
+{% if msg %}
+    {{msg}}
+{% endif %}
