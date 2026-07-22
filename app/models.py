@@ -67,5 +67,14 @@ class ExpenseSplit(models.Model):
         return f'{self.user.nickname} owns ₹{self.amount}'
 
 class Transition(models.Model):
-    trash_id = models.AutoField(primary_key=True)
+    transition_id = models.AutoField(primary_key=True)
+    group = models.ForeignKey(CreateGroup,on_delete=models.CASCADE)
+    user = models.ForeignKey(UserData,on_delete=models.CASCADE)
+    amount = models.DecimalField(max_digits=20, decimal_places=2)
+    payment_method = models.CharField(max_length=100)
+    expense_id = models.ForeignKey(Expense,on_delete=models.CASCADE)
+    remarks = models.CharField(max_length=100)
+    def __str__(self):
+        return f'{self.user.nickname} Pay amount {self.amount} on group {self.group.group_name}'
+
 

@@ -12,6 +12,12 @@
             <option value="custom">Custom</option>
         </select>
     </p>
+    <div id="equal_section">
+        <label>
+            <input type="checkbox" name="include_me" value="yes" checked="checked">
+            Including U
+        </label>
+    </div>
     <div id="custom" style="display: none">
         <h3>Custom Split</h3>
             {% for m in member %}
@@ -38,16 +44,18 @@
     function toggleCustom(){
         var split = document.getElementById("split").value;
         var section = document.getElementById("custom");
+        var equal_section = document.getElementById("equal_section");
 
         if (split === "custom")
         {
             section.style.display = "block";
+            equal_section.style.display = "none";
         }
         else
         {
             section.style.display = "none";
+            equal_section.style.display = "block";
         }
-        window.onload = toggleCustom;
     }
     function syncCheckbox(id){
          var amtField = document.getElementById("amt_"+id);

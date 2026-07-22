@@ -228,6 +228,7 @@ def group_dashboard(request,group_id):
     else:
         return HttpResponseRedirect('../autherror/')
 
+
 def add_expense(request):
     if request.session.has_key('usertype'):
         user = request.session['usertype']
@@ -284,13 +285,20 @@ def add_expense1(request):
                 )
 
                 if split == "equal":
-                    count = members.count()
+                    include_me = request.POST.get('include_me')
+
+                    if include_me:
+                        split_member = members
+                    else:
+                        split_member = members.exclude(user=user_email)
+
+                    count = split_member.count()
                     if count == 0:
                         return redirect(f"../add_expense/?group_id={gid}&msg : No Expenses Add On Single User")
 
                     divide = amount / count
 
-                    for m in members:
+                    for m in split_member:
                         ExpenseSplit.objects.create(
                             expense = call,
                             user = m.user,
@@ -320,6 +328,27 @@ def add_expense1(request):
             return HttpResponseRedirect('../autherror/')
     else:
         return HttpResponseRedirect('../autherror/')
+
+def pay(request):
+    if request.session.has_key('usertype'):
+        user = request.session['usertype']
+        user_email = request.session['email']
+        if user == 'user':
+            if request.method == "POST":
+                gid = request.POST['Q1']
+                group = CreateGroup.objects.get(group_id=gid)
+                user = UserData.objects.get(email=user_email)
+                eid = request.POST.get('Q2')
+                expense = Expense.objects.get(expense_id=eid)
+
+                return render(request,'pay.html',{'expense':expense,'user':user,'group':group})
+            else:
+                return render(request,'pay.html')
+        else:
+            return HttpResponseRedirect('../autherror/')
+    else:
+        return HttpResponseRedirect('../autherror/')
+
 
 def login(request):
     if request.method == "POST":

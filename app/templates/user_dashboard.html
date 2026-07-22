@@ -19,8 +19,11 @@
 <h2>Your group details</h2>
 {% if group %}
     {% for g in group %}
+        <a href="../group_dashboard/{{g.group_id}}/">
         group_name: {{g.group_name}}<br>
         passkey: {{g.passkey}}<br>
+        </a>
+
         <form action="../update_group/" method="POST">
             {% csrf_token %}
             <input type="hidden" name="H1" value="{{g.group_id}}">
@@ -37,8 +40,9 @@
 {% endif %}
 <hr>
 {% for m in member %}
+        <a href="../group_dashboard/{{m.group.group_id}}/">
         {{m.group.group_name}}<br>
-        {{m.group.passkey}}<br>
+        </a><br>
 {% endfor %}
 <a href="../logout/">Logout</a>
 

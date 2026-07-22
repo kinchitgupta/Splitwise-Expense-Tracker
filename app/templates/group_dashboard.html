@@ -1,8 +1,6 @@
 <h2>Group Dashboard</h2>
 {% if group %}
-    {{ group.group_name }}<br>
-    {{ group.passkey }}<br>
-{% endif %}
+    <h2>{{ group.group_name }}</h2>
 <hr>
 {% if member %}
     {% for m in member %}
@@ -24,6 +22,13 @@
     {% endfor %}
 <hr>
 {% endfor %}
+<form action="../pay/" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="Q1" value="{{group.group_id}}">
+    <input type="hidden" name="Q2" value="{{m.expense_id}}">
+    <button type="submit">Pay</button>
+</form>
+{% endif %}
 {% endif %}
 <form action="../add_expense/" method="POST">
                 {% csrf_token %}
