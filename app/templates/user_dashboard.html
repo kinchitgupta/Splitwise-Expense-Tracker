@@ -44,5 +44,17 @@
         {{m.group.group_name}}<br>
         </a><br>
 {% endfor %}
+
+{% if received %}
+    {% for r in received %}
+        {{r.user.nickname}}<br>
+        {{r.amount}}<br>
+        {{r.payment_method}}<br>
+        {{r.remarks}}<br>
+    {% endfor %}
+{% else %}
+<p>Empty payment record</p>
+{% endif %}
+
 <a href="../logout/">Logout</a>
 

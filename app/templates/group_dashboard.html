@@ -19,15 +19,16 @@
         Total Amount:{{m.amount}}<br>
     {% for s in m.expensesplit_set.all %}
             {{s.user.nickname}} owns {{s.amount}}<br>
-    {% endfor %}
+            <form action="../payment/" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="Q1" value="{{group.group_id}}">
+                <input type="hidden" name="Q2" value="{{m.expense_id}}">
+                <input type="hidden" name="Q3" value="{{s.split_id}}">
+                <button type="submit">Pay</button>
+            </form>
 <hr>
 {% endfor %}
-<form action="../pay/" method="post">
-    {% csrf_token %}
-    <input type="hidden" name="Q1" value="{{group.group_id}}">
-    <input type="hidden" name="Q2" value="{{m.expense_id}}">
-    <button type="submit">Pay</button>
-</form>
+{% endfor %}
 {% endif %}
 {% endif %}
 <form action="../add_expense/" method="POST">

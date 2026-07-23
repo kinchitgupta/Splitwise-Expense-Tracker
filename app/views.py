@@ -1,6 +1,4 @@
-import email
 
-from django.contrib.auth.models import User
 from django.http import HttpResponseRedirect
 from django.shortcuts import render, redirect
 from .models import *
@@ -329,26 +327,61 @@ def add_expense1(request):
     else:
         return HttpResponseRedirect('../autherror/')
 
-def pay(request):
+def payment(request):
     if request.session.has_key('usertype'):
         user = request.session['usertype']
         user_email = request.session['email']
         if user == 'user':
             if request.method == "POST":
                 gid = request.POST['Q1']
+                eid = request.POST['Q2']
+                sid = request.POST['Q3']
                 group = CreateGroup.objects.get(group_id=gid)
                 user = UserData.objects.get(email=user_email)
-                eid = request.POST.get('Q2')
                 expense = Expense.objects.get(expense_id=eid)
+                split = ExpenseSplit.objects.get(split_id=sid)
+                return render(request,'payment.html',{'user':user,'group':group,'expense':expense,'split':split})
 
-                return render(request,'pay.html',{'expense':expense,'user':user,'group':group})
             else:
-                return render(request,'pay.html')
+                return render(request,'payment.html')
         else:
             return HttpResponseRedirect('../autherror/')
     else:
         return HttpResponseRedirect('../autherror/')
 
+def payment1(request):
+    if request.session.has_key('usertype'):
+        user = request.session['usertype']
+        email = request.session['email']
+        if user == 'user':
+            if request.method == "POST":
+                group = request.POST['P1']
+                eid = request.POST['P2']
+                paid = request.POST['P3']
+                amt = request.POST['T1']
+                pay = request.POST['T2']
+                remark = request.POST['T3']
+                group = CreateGroup.objects.get(group_id=group)
+                user = UserData.objects.get(email=email)
+                expense = Expense.objects.get(expense_id=eid)
+                paid = UserData.objects.get(email=paid)
+                call = Transition(
+                    group=group,
+                    user=user,
+                    expense_id=expense,
+                    paid_to = paid,
+                    amount = amt,
+                    payment_method=pay,
+                    remarks=remark,
+                )
+                call.save()
+                return HttpResponseRedirect(f"../../group_dashboard/{group.group_id}")
+            else:
+                return render(request,'payment.html')
+        else:
+            return HttpResponseRedirect('../autherror/')
+    else:
+        return HttpResponseRedirect('../autherror/')
 
 def login(request):
     if request.method == "POST":
@@ -387,7 +420,8 @@ def user_dashboard(request):
             data = UserData.objects.get(email=email)
             group = CreateGroup.objects.filter(user_id=data.user_id)
             member = Members.objects.filter(user=data)
-            return  render(request,'user_dashboard.html',{'data':data,'group':group,'member':member})
+            received = data.payments_received.all()
+            return  render(request,'user_dashboard.html',{'data':data,'group':group,'member':member,'received':received})
         else:
               return HttpResponseRedirect('../autherror/')
     else:
