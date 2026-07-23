@@ -1,4 +1,5 @@
-<h2>Group Dashboard</h2>
+<h2>Group Dashboard</h2><p></p><h3> the fees are show on particular person in his dashboard</h3>
+<h3>Only leader who create group can delete expenses</h3>
 {% if group %}
     <h2>{{ group.group_name }}</h2>
 <hr>
@@ -18,7 +19,7 @@
         Location:{{m.location}}<br>
         Total Amount:{{m.amount}}<br>
     {% for s in m.expensesplit_set.all %}
-            {{s.user.nickname}} owns {{s.amount}}<br>
+            {{s.user.nickname}} need to pay  {{s.amount}}<br>
             <form action="../payment/" method="post">
                 {% csrf_token %}
                 <input type="hidden" name="Q1" value="{{group.group_id}}">
@@ -28,8 +29,15 @@
             </form>
 <hr>
 {% endfor %}
+            {% if leader %}
+                <form action="../../delete_expense/" method="post" onsubmit="return confirm('Are you sure you want Delete this Expense ?')">
+                    {% csrf_token %}
+                    <input type="hidden" name="D1" value="{{m.expense_id}}">
+                    <input type="hidden" name="D2" value="{{group.group_id}}">
+                    <button type="submit">Delete</button>
+                </form>
+            {% endif %}
 {% endfor %}
-{% endif %}
 {% endif %}
 <form action="../add_expense/" method="POST">
                 {% csrf_token %}
@@ -37,3 +45,13 @@
                 <button type="submit">Add Expense</button>
             </form>
 <a href="../../user_dashboard/">BAck TO Dashboard</a>
+
+{% endif %}
+
+<script>
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+            window.location.reload();
+        }
+    });
+</script>

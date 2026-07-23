@@ -1,6 +1,9 @@
+from urllib.parse import urlencode
 
+from django.contrib.auth.models import User
 from django.http import HttpResponseRedirect
 from django.shortcuts import render, redirect
+from django.contrib.auth.hashers import make_password, check_password
 from .models import *
 
 def index(request):
@@ -22,7 +25,7 @@ def admin_reg(request):
 
                 obj1=Login()
                 obj1.email=email
-                obj1.password=password
+                obj1.password=make_password(password)
                 obj1.usertype=ut
 
                 obj.save()
@@ -35,6 +38,18 @@ def admin_reg(request):
             return HttpResponseRedirect('../autherror/')
     else:
         return HttpResponseRedirect('../autherror/')
+
+def show_admin(request):
+    if request.session.has_key('usertype'):
+        user = request.session['usertype']
+        if user == 'admin':
+            data = Admin.objects.all()
+            return render(request,'admin_access.html',{'data':data})
+        else:
+            return HttpResponseRedirect('../autherror/')
+    else:
+        return HttpResponseRedirect('../autherror/')
+
 
 def user_reg(request):
     if request.method == "POST":
@@ -57,7 +72,7 @@ def user_reg(request):
 
         obj1 = Login()
         obj1.email = email
-        obj1.password = password
+        obj1.password = make_password(password)
         obj1.usertype = ut
 
         obj1.save()
@@ -93,7 +108,6 @@ def edit_user(request):
             return HttpResponseRedirect('../autherror/')
     else:
         return HttpResponseRedirect('../autherror/')
-
 
 def create_group(request):
     if request.session.has_key('usertype'):
@@ -194,12 +208,30 @@ def join_group(request):
                 group = CreateGroup.objects.filter(
                         passkey=passcode).first()
                 if not group:
-                    return render(request,'join_group.html',{'msg':"Invalid Passkey"})
+                    return render(request,'join_group.html',{'msg':"Invalid Entry"})
 
                 return HttpResponseRedirect(f'../group_dashboard/{group.group_id}/')
 
             else:
                 return render(request,'join_group.html')
+        else:
+            return HttpResponseRedirect('../autherror/')
+    else:
+        return HttpResponseRedirect('../autherror/')
+
+def leave_group(request):
+    if request.session.has_key('usertype'):
+        user = request.session['usertype']
+        email = request.session['email']
+        if user == 'user':
+            if request.method == "POST":
+                gid = request.POST['H1']
+                user = UserData.objects.get(email=email)
+                group = CreateGroup.objects.get(group_id=gid)
+                data = Members.objects.get(user = user , group = group)
+                data.delete()
+                return HttpResponseRedirect('../user_dashboard/')
+            return None
         else:
             return HttpResponseRedirect('../autherror/')
     else:
@@ -220,7 +252,10 @@ def group_dashboard(request,group_id):
                 Members.objects.create(user=user, group=group)
             members = Members.objects.filter(group=group)
             expense = Expense.objects.filter(group=group).prefetch_related('expensesplit_set__user')
-            return render(request,'group_dashboard.html',{'group':group,'member':members,'expense':expense})
+
+            leader = (group.user_id == user.user_id)
+
+            return render(request,'group_dashboard.html',{'group':group,'member':members,'expense':expense,'leader':leader})
         else:
             return HttpResponseRedirect('../autherror/')
     else:
@@ -291,8 +326,10 @@ def add_expense1(request):
                         split_member = members.exclude(user=user_email)
 
                     count = split_member.count()
-                    if count == 0:
-                        return redirect(f"../add_expense/?group_id={gid}&msg : No Expenses Add On Single User")
+                    if count == 1 & 0:
+                        call.delete()
+                        msg = urlencode({'group_id':gid,'msg':'No Expenses Add On Single User'})
+                        return redirect(f"../add_expense/?{msg}")
 
                     divide = amount / count
 
@@ -317,15 +354,38 @@ def add_expense1(request):
                             )
                     if round(total, 2) > round(amount, 2):
                         call.delete()
-                        return redirect(f"../add_expense/?group_id={gid}&msg = Split Total Amount Is Not Match With Amount")
-
-                return redirect(f"../add_expense/?group_id={gid}& msg = Success")
+                        msg = urlencode({'group_id':gid,'msg':'Split Total Amount Is Not Match With Amount'})
+                        return redirect(f"../add_expense/?{msg}")
+                text = urlencode({'group_id':gid,'msg':'Success'})
+                return redirect(f"../add_expense/?{text}")
             else:
                 return render(request,'add_expense.html')
         else:
             return HttpResponseRedirect('../autherror/')
     else:
         return HttpResponseRedirect('../autherror/')
+
+def delete_expense(request):
+    if request.session.has_key('usertype'):
+        usertype = request.session['usertype']
+        email = request.session['email']
+        if usertype == 'user':
+            if request.method == "POST":
+                eid = request.POST['D1']
+                gid = request.POST['D2']
+                user = UserData.objects.get(email=email)
+                group = CreateGroup.objects.get(group_id=gid)
+                data = Expense.objects.get(expense_id=eid)
+                if group.user_id != user.user_id:
+                    return HttpResponseRedirect('../autherror/')
+                data.delete()
+                return HttpResponseRedirect(f'../group_dashboard/{group.group_id}')
+            return None
+        else:
+            return HttpResponseRedirect('../autherror/')
+    else:
+        return HttpResponseRedirect('../autherror/')
+
 
 def payment(request):
     if request.session.has_key('usertype'):
@@ -383,21 +443,39 @@ def payment1(request):
     else:
         return HttpResponseRedirect('../autherror/')
 
+def delete_payment(request):
+    if request.session.has_key('usertype'):
+        user = request.session['usertype']
+        email = request.session['email']
+        if user == 'user':
+            if request.method == "POST":
+                user = UserData.objects.get(email=email)
+                data = Transition.objects.filter(paid_to=user)
+                data.delete()
+                return HttpResponseRedirect('../user_dashboard')
+            else:
+                return HttpResponseRedirect('../user_dashboard/')
+        else:
+            return HttpResponseRedirect('../autherror/')
+    else:
+        return HttpResponseRedirect('../autherror/')
+
 def login(request):
     if request.method == "POST":
         email = request.POST['T1']
         password = request.POST['T2']
         try:
-            obj = Login.objects.get(email=email,password=password)
+            obj = Login.objects.get(email=email)
             usertype = obj.usertype
+            if not check_password(password,obj.password):
+                return render(request,'login.html',{'msg':'No User Found !! Check Password or Email'})
             request.session['email'] = email
             request.session['usertype'] = usertype
-
             if usertype == 'admin':
                 return HttpResponseRedirect('../adminhome/')
             elif usertype == 'user':
                 return HttpResponseRedirect('../user_dashboard/')
-        except:
+        except Login.DoesNotExist:
             return render(request,'login.html',{'msg':'No User Found !! Check Password or Email'})
     else:
         return render(request,'login.html')

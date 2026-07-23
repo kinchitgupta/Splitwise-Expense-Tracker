@@ -1,4 +1,5 @@
 <h1>Dashboard</h1>
+<h2>If you create a group only you can delete expense</h2>
 {% if data %}
 <form action="../create_group/" method="post">
     {% csrf_token %}
@@ -43,6 +44,11 @@
         <a href="../group_dashboard/{{m.group.group_id}}/">
         {{m.group.group_name}}<br>
         </a><br>
+        <form action="../leave_group/" method="POST" onsubmit="return confirm('Are you sure you want to leave this group?')">
+            {% csrf_token %}
+            <input type="hidden" name="H1" value="{{m.group.group_id}}">
+            <button type="submit" >Leave Group</button>
+        </form>
 {% endfor %}
 
 {% if received %}
@@ -52,9 +58,20 @@
         {{r.payment_method}}<br>
         {{r.remarks}}<br>
     {% endfor %}
+<form action="../delete_payment/" method="post" onsubmit="return confirm('Are you sure you want to delete all transactions?')">
+    {% csrf_token %}
+    <button type="submit">Delete All Transactions</button>
+</form>
 {% else %}
 <p>Empty payment record</p>
 {% endif %}
 
+<script>
+    window.addEventListener('pageshow', function () {
+        if (event.persisted) {
+            window.location.reload();
+        }
+    });
+</script>
 <a href="../logout/">Logout</a>
 

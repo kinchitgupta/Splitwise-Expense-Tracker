@@ -20,6 +20,7 @@
     </div>
     <div id="custom" style="display: none">
         <h3>Custom Split</h3>
+        <h3>they owns you:</h3>
             {% for m in member %}
             <div>
                 <input type="checkbox" name="users[]"
@@ -37,6 +38,8 @@
 
     <button type="submit">Submit</button>
 </form>
+{{msg}}
+
 <a href="../../group_dashboard/{{group.group_id}}/">Back to Dashboard</a>
 <script>
     function toggleCustom(){

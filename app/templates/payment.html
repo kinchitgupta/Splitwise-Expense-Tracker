@@ -6,10 +6,6 @@
     {{expense.category}}: {{expense.amount}}<br>
 {% if split %}
     You owns {{split.amount}}
-    from {{split.user}}
-
-{% endif %}
-{% endif %}
 
 <form method="POST" action="../payment1/">
     {% csrf_token %}
@@ -18,8 +14,10 @@
     <input type="hidden" name="P3" value="{{split.user.email}}">
     <p>Amount:<input type="text" name="T1"></p>
     <p>Payment Method:<input type="text" name="T2"></p>
-    <p>Remark:<input type="text" name="T3"></p>
+    <p>Remark(optional):<input type="text" name="T3"></p>
     <button type="submit">Pay</button>
 </form>
 <a href="../../group_dashboard/{{group.group_id}}/">Back</a>
+{% endif %}
+{% endif %}
 {% endif %}
