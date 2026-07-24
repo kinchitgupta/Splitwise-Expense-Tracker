@@ -13,6 +13,8 @@ urlpatterns = [
     path('create_group1/',create_group1),
     path('update_group/',update_group),
     path('update_group1/',update_group1),
+    path('group_dashboard/edit_expense/',edit_expense),
+    path('group_dashboard/edit_expense1/',edit_expense1),
     path('del_group/',del_group),
     path('join_group/',join_group),
     path('leave_group/',leave_group),

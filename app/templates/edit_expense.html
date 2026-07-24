@@ -1,0 +1,17 @@
+<h1>edit Expense</h1>
+<form method="post" action="../edit_expense1/">
+    {% csrf_token %}
+    <input type="hidden" name="A1" value="{{expense.expense_id}}">
+    <input type="hidden" name="A2" value="{{split.split_id}}">
+    <input type="hidden" name="A3" value="{{group.group_id}}">
+
+    <p>Category<input type="text" name="T1" value="{{expense.category}}"></p>
+    <p>Locations<input type="text" name="T2" value="{{expense.location}}"></p>
+    <p>Total Amount<input type="number" name="T3" value="{{expense.amount}}"></p>
+    <p>{{split.user}} amount:<input type="number" step="0.01" name="T4" value="{{split.amount}}"></p><br>
+    <button type="submit">Save</button>
+</form>
+{{msg}}
+<a href="../../group_dashboard/{{group.group_id}}">Back</a>
+
+

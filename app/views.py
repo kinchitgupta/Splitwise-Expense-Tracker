@@ -326,7 +326,7 @@ def add_expense1(request):
                         split_member = members.exclude(user=user_email)
 
                     count = split_member.count()
-                    if count == 1 & 0:
+                    if count == 0:
                         call.delete()
                         msg = urlencode({'group_id':gid,'msg':'No Expenses Add On Single User'})
                         return redirect(f"../add_expense/?{msg}")
@@ -364,6 +364,58 @@ def add_expense1(request):
             return HttpResponseRedirect('../autherror/')
     else:
         return HttpResponseRedirect('../autherror/')
+
+def edit_expense(request):
+    if request.session.has_key('usertype'):
+        user = request.session['usertype']
+        email = request.session['email']
+        if user == 'user':
+            if request.method == "POST":
+                gid = request.POST['A1']
+                sid = request.POST['A2']
+                eid = request.POST['A3']
+                group = CreateGroup.objects.get(group_id=gid)
+                user = UserData.objects.get(email=email)
+                split = ExpenseSplit.objects.get(split_id=sid)
+                expense = Expense.objects.get(expense_id=eid)
+                return render(request,'edit_expense.html',{'expense':expense,'split':split,'group':group,'user':user})
+            return None
+        else:
+            return HttpResponseRedirect('../autherror/')
+    else:
+        return HttpResponseRedirect('../autherror/')
+
+def edit_expense1(request):
+    if request.session.has_key('usertype'):
+        user = request.session['usertype']
+        if user == 'user':
+            if request.method == "POST":
+                eid = request.POST['A1']
+                sid = request.POST['A2']
+                gid = request.POST['A3']
+                cat = request.POST['T1']
+                loc = request.POST['T2']
+                amt = request.POST['T3']
+                s = request.POST['T4']
+
+                call = Expense.objects.get(expense_id=eid)
+                call.category = cat
+                call.location = loc
+                call.amount = amt
+                call.save()
+
+                call2 = ExpenseSplit.objects.get(split_id=sid)
+                call2.amount = s
+                call2.save()
+
+                return HttpResponseRedirect(f"../../group_dashboard/{gid}")
+            else:
+                return render(request,'edit_expense.html')
+        else:
+            return HttpResponseRedirect('../autherror/')
+    else:
+        return HttpResponseRedirect('../autherror/')
+
 
 def delete_expense(request):
     if request.session.has_key('usertype'):
