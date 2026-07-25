@@ -1,4 +1,296 @@
-<h2>Welcome to Splitwise Expense Tracker </h2>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SplitTrack — Split bills, not friendships</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+        font-family: 'Inter', sans-serif;
+        background: #ffffff;
+        color: #5a3d1a;
+        overflow-x: hidden;
+    }
+    h1, h2, h3 { font-family: 'Poppins', sans-serif; color: #3d2a12; }
 
-<a href="../user_reg/">Register Yourself -></a><br>
-<a href="../login/">Login -></a><br>
+    nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 24px 60px;
+    }
+    nav .logo { font-weight: 800; font-size: 22px; color: #3d2a12; }
+    nav .logo span { color: #ff8c1a; }
+    nav .nav-links a {
+        text-decoration: none;
+        margin-left: 20px;
+        padding: 10px 22px;
+        border-radius: 30px;
+        font-weight: 600;
+        font-size: 14px;
+        color: #5a3d1a;
+        transition: all 0.2s ease;
+    }
+    nav .nav-links a.primary { background: #ff8c1a; color: #1a1108; }
+    nav .nav-links a:hover { transform: translateY(-2px); }
+
+    .hero {
+        background: linear-gradient(135deg, #ff8c1a, #cc5500);
+        border-radius: 32px;
+        margin: 0 40px;
+        padding: 70px 60px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 40px;
+        flex-wrap: wrap;
+    }
+    .hero-text { max-width: 480px; opacity: 0; animation: fadeUp 0.8s ease forwards; }
+    .hero-text .eyebrow {
+        font-weight: 700; font-size: 13px; letter-spacing: 1.5px;
+        text-transform: uppercase; margin-bottom: 16px; color: #1a1108; opacity: 0.75;
+    }
+    .hero-text h1 { font-size: 48px; font-weight: 900; line-height: 1.15; margin-bottom: 20px; color: #1a1108; }
+    .hero-text h1 .outline { -webkit-text-stroke: 2px #1a1108; color: transparent; }
+    .hero-text p { color: #3d2408; font-size: 17px; line-height: 1.6; margin-bottom: 28px; font-weight: 500; }
+    .hero-ctas a {
+        display: inline-block; text-decoration: none; padding: 14px 30px;
+        border-radius: 12px; font-weight: 700; margin-right: 14px;
+        transition: transform 0.2s ease; font-size: 15px;
+    }
+    .cta-primary { background: #1a1108; color: #ff8c1a; }
+    .cta-secondary { background: #fff3e0; color: #1a1108; }
+    .hero-ctas a:hover { transform: translateY(-3px); }
+
+    .split-visual { position: relative; width: 300px; height: 300px; opacity: 0; animation: fadeUp 1s ease 0.3s forwards; }
+    .coin {
+        position: absolute; border-radius: 50%; display:flex; align-items:center; justify-content:center;
+        font-weight: 800; color: #1a1108; border: 3px solid #1a1108; box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+    }
+    .coin1 { top: 10px; left: 60px; width: 90px; height: 90px; font-size: 26px; background:#fff3e0; animation: float 3s ease-in-out infinite; }
+    .coin2 { top: 100px; right: 10px; width: 80px; height: 80px; font-size: 22px; background:#ffd199; animation: float 3s ease-in-out 0.5s infinite; }
+    .coin3 { bottom: 20px; left: 100px; width: 85px; height: 85px; font-size: 24px; background:#fff3e0; animation: float 3s ease-in-out 1s infinite; }
+    .coin4 { top: 170px; left: 0; width: 65px; height: 65px; font-size: 18px; background:#ffd199; animation: float 3s ease-in-out 1.5s infinite; }
+
+    @keyframes fadeUp { from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+    @keyframes float { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-12px);} }
+
+    .stats { display: flex; justify-content: center; gap: 60px; padding: 50px 60px; flex-wrap: wrap; }
+    .stat { text-align: center; }
+    .stat .num { font-size: 34px; font-weight: 800; color: #ff8c1a; }
+    .stat .label { font-size: 13px; color: #8a6a45; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .how { padding: 20px 60px 60px; }
+    .how h2 { text-align:center; font-size: 30px; margin-bottom: 40px; }
+    .steps {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 20px; max-width: 1000px; margin: 0 auto;
+    }
+    .step { background: #fff8ee; border: 1px solid #f5ddb0; border-radius: 18px; padding: 22px; position: relative; }
+    .step .step-num {
+        position: absolute; top: -14px; left: 20px; background: #ff8c1a; color: #1a1108;
+        width: 28px; height: 28px; border-radius: 50%;
+        display:flex; align-items:center; justify-content:center; font-weight: 700; font-size: 13px;
+    }
+    .step h3 { margin: 10px 0 6px; font-size: 16px; color:#3d2a12; }
+    .step p { color: #8a6a45; font-size: 13px; line-height: 1.5; }
+
+    .features { padding: 60px 60px 80px; }
+    .features h2 { text-align:center; font-size: 32px; margin-bottom: 12px; }
+    .features > p { text-align:center; color:#8a6a45; margin-bottom:50px; font-weight:500; }
+    .feature-grid {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 24px; max-width: 1100px; margin: 0 auto;
+    }
+    .feature-card {
+        background: #fff8ee; border: 1px solid #f5ddb0; border-radius: 20px; padding: 28px;
+        transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .feature-card:hover { transform: translateY(-6px); border-color: #ff8c1a; }
+    .feature-icon {
+        width: 46px; height: 46px; border-radius: 14px;
+        display:flex; align-items:center; justify-content:center; font-size: 22px; margin-bottom: 16px;
+    }
+    .feature-card h3 { font-size: 17px; margin-bottom: 8px; color:#3d2a12; }
+    .feature-card p { color: #8a6a45; font-size: 14px; line-height:1.5; }
+
+    footer {
+        background: #0f0a04;
+        padding: 50px 60px 30px;
+        margin-top: 40px;
+        border-radius: 32px 32px 0 0;
+    }
+    .footer-grid {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 40px;
+        margin-bottom: 30px;
+    }
+    .footer-col h4 { font-size:14px; margin-bottom:14px; color:#ff8c1a; }
+    .footer-col a, .footer-col span {
+        display: block;
+        color: #a3855e;
+        text-decoration: none;
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+    .footer-col a:hover { color:#ff8c1a; }
+    .footer-bottom {
+        display:flex; justify-content:space-between; align-items:center;
+        color:#7a6142; font-size:13px; padding-top:20px; border-top:1px solid #2e2010; flex-wrap: wrap; gap: 10px;
+    }
+    .footer-bottom .socials a { text-decoration:none; margin-left:14px; font-size:16px; color:#a3855e; }
+
+    @media (max-width: 900px) {
+        .hero { padding: 60px 40px; }
+        .hero-text h1 { font-size: 42px; }
+        .stats { gap: 40px; }
+        .feature-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    }
+
+    @media (max-width: 800px) {
+        .hero { flex-direction: column; margin: 0 20px; padding: 50px 24px; text-align: center; }
+        .hero-text { max-width: 100%; }
+        .hero-ctas { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+        .hero-ctas a { margin-right: 0; }
+        nav { padding: 20px 24px; }
+        .features, .how { padding: 40px 24px; }
+        footer { padding: 40px 24px 20px; }
+        .split-visual { margin: 0 auto; }
+    }
+
+    @media (max-width: 480px) {
+        nav { flex-direction: column; gap: 12px; }
+        nav .nav-links { display: flex; gap: 8px; }
+        nav .nav-links a { margin-left: 0; padding: 8px 14px; font-size: 13px; }
+
+        .hero-text h1 { font-size: 32px; }
+        .hero-text p { font-size: 15px; }
+        .hero-ctas a { width: 100%; text-align: center; margin-bottom: 8px; }
+
+        .split-visual { width: 240px; height: 240px; transform: scale(0.85); }
+
+        .stats { gap: 24px; padding: 30px 20px; }
+        .stat .num { font-size: 26px; }
+
+        .steps { grid-template-columns: 1fr; }
+        .feature-grid { grid-template-columns: 1fr; }
+
+        .footer-grid { flex-direction: column; gap: 24px; }
+        .footer-bottom { flex-direction: column; align-items: flex-start; gap: 12px; }
+        .footer-bottom .socials { margin-top: 4px; }
+    }
+</style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">Split<span>Ease</span></div>
+</nav>
+
+<section class="hero">
+    <div class="hero-text">
+        <div class="eyebrow">SplitEase - Share Expenses Effortlessly With Friends</div>
+        <h1>Split bills.<br>Not <span class="outline">friendships.</span></h1>
+        <p>Track shared expenses with roommates, trips, and friend groups — split equal or custom, settle up, and always know who owes who.</p>
+        <div class="hero-ctas">
+            <a href="../user_reg/" class="cta-secondary">Sign up free</a>
+            <a href="../login/" class="cta-primary">Log in</a>
+        </div>
+    </div>
+    <div class="split-visual">
+        <div class="coin coin1">₹900</div>
+        <div class="coin coin2">₹600</div>
+        <div class="coin coin3">₹450</div>
+        <div class="coin coin4">₹300</div>
+    </div>
+</section>
+
+<section class="stats">
+    <div class="stat"><div class="num">2</div><div class="label">Split Types</div></div>
+    <div class="stat"><div class="num">₹0</div><div class="label">Cost to Use</div></div>
+    <div class="stat"><div class="num">100%</div><div class="label">Transparent Splits</div></div>
+</section>
+
+<section class="how">
+    <h2>How it works</h2>
+    <div class="steps">
+        <div class="step">
+            <div class="step-num">1</div>
+            <h3>Create a Group</h3>
+            <p>Set a name and passkey — friends join with the key.</p>
+        </div>
+        <div class="step">
+            <div class="step-num">2</div>
+            <h3>Add an Expense</h3>
+            <p>Log what was spent and choose how to split it.</p>
+        </div>
+        <div class="step">
+            <div class="step-num">3</div>
+            <h3>Settle Up</h3>
+            <p>Pay back what you owe — it shows on their dashboard instantly.</p>
+        </div>
+    </div>
+</section>
+
+<section class="features">
+    <h2>Everything a group needs</h2>
+    <p>No spreadsheets. No awkward reminders.</p>
+    <div class="feature-grid">
+        <div class="feature-card">
+            <div class="feature-icon" style="background:#ffe6c2; color:#cc5500;">👥</div>
+            <h3>Group Tracking</h3>
+            <p>Create a group with a passkey, invite friends, and track shared expenses in one place.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon" style="background:#e0f2e9; color:#3d9270;">⚖️</div>
+            <h3>Equal or Custom Split</h3>
+            <p>Split evenly across everyone, or set exact custom amounts per person.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon" style="background:#ffe6c2; color:#cc5500;">💳</div>
+            <h3>Settle Up</h3>
+            <p>Pay a member directly from the app and keep a clear record of who paid whom.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon" style="background:#fbe2e2; color:#c94f4f;">👑</div>
+            <h3>Group Leaders</h3>
+            <p>The group creator can manage members and remove incorrect expenses.</p>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="footer-grid">
+        <div class="footer-col">
+            <h4>SplitTrack</h4>
+            <span>Track shared expenses without the awkward math.</span>
+        </div>
+        <div class="footer-col">
+            <h4>Product</h4>
+            <a href="../user_reg/">Sign up</a>
+            <a href="../login/">Log in</a>
+            <a>Join a Group</a>
+        </div>
+        <div class="footer-col">
+            <h4>Contact</h4>
+            <span>Kinchit Gupta</span>
+            <span>7297*****</span>
+            <a href="mailto:kinchitgupta08@gmail.com">kinchitgupta08@gmail.com</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>© 2026 SplitTrack. Built by Kinchit Gupta.</span>
+        <div class="socials">
+            <a>🐦</a>
+            <a>📸</a>
+            <a>💼</a>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

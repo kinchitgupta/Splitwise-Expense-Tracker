@@ -1,14 +1,360 @@
-<h1>Login Form</h1>
-<form method="post" action="../login/">
-    {% csrf_token %}
-    <p>Email:<input type="text" name="T1"></p>
-    <p>Password:<input type="password" name="T2" ></p>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Log in — SplitEase</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+        font-family: 'Inter', sans-serif;
+        background: #ffffff;
+        color: #5a3d1a;
+        display: flex;
+        min-height: 100vh;
+    }
+    h1, h2 { font-family: 'Poppins', sans-serif; color: #3d2a12; }
 
-    <button type="submit">Login</button>
+    /* ---------- LEFT: form ---------- */
+    .form-side {
+        width: 44%;
+        min-width: 340px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 60px 70px;
+    }
+    .brand {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 800;
+        font-size: 20px;
+        color: #3d2a12;
+        margin-bottom: 46px;
+    }
+    .brand span { color: #ff8c1a; }
 
-</form>
-{% if msg %}
-    {{msg}}
-{% endif %}
+    .form-side h1 {
+        font-size: 32px;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+    .form-side .sub {
+        color: #8a6a45;
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 34px;
+    }
 
-<a href="/">Home</a>
+    .field { margin-bottom: 16px; position: relative; }
+    .field label {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #a3855e;
+        margin-bottom: 7px;
+    }
+    .field input {
+        width: 100%;
+        padding: 14px 16px;
+        border-radius: 12px;
+        border: 1.5px solid #f0ddc0;
+        background: #fffaf1;
+        color: #3d2408;
+        font-family: 'Inter', sans-serif;
+        font-size: 14px;
+        font-weight: 500;
+        outline: none;
+        transition: border-color 0.2s ease;
+    }
+    .field input:focus { border-color: #ff8c1a; }
+
+    .row-between {
+        display: flex;
+        justify-content: flex-end;
+        margin: 4px 0 24px;
+    }
+    .row-between a {
+        font-size: 12.5px;
+        color: #a3855e;
+        text-decoration: none;
+        font-weight: 600;
+    }
+    .row-between a:hover { color: #ff8c1a; }
+
+    button[type="submit"] {
+        width: 100%;
+        padding: 15px;
+        border: none;
+        border-radius: 12px;
+        background: #cc5500;
+        color: #fff3e0;
+        font-family: 'Inter', sans-serif;
+        font-weight: 700;
+        font-size: 15px;
+        cursor: pointer;
+        box-shadow: 0 10px 24px rgba(204, 85, 0, 0.28);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    button[type="submit"]:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 28px rgba(204, 85, 0, 0.35);
+    }
+
+    .msg {
+        margin-top: 16px;
+        padding: 11px 15px;
+        background: #fff3e0;
+        color: #cc5500;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    .divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 30px 0 22px;
+        color: #c9b298;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .divider::before, .divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: #f0ddc0;
+    }
+
+    .home-link {
+        margin-top: auto;
+        padding-top: 40px;
+        font-size: 13px;
+        color: #c9b298;
+        text-decoration: none;
+        font-weight: 600;
+    }
+    .home-link:hover { color: #ff8c1a; }
+
+    .home-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: auto;
+        margin-top: 40px;
+        width: fit-content;
+        padding: 10px 20px;
+        border-radius: 10px;
+        background: #1a1108;
+        color: #ffd199;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .home-btn:hover {
+        background: #000000;
+        transform: translateY(-2px);
+    }
+
+    .field-error {
+        display: none;
+        color: #cc3300;
+        font-size: 12px;
+        font-weight: 600;
+        margin-top: 6px;
+    }
+    .field input.invalid { border-color: #cc3300; background: #fff2ee; }
+    .field.has-error .field-error { display: block; }
+
+    /* ---------- RIGHT: illustration / project info ---------- */
+    .visual-side {
+        flex: 1;
+        position: relative;
+        margin: 18px 18px 18px 0;
+        border-radius: 28px;
+        overflow: hidden;
+        background: linear-gradient(160deg, #ffb15c 0%, #ff8c1a 30%, #cc5500 62%, #7a2e02 100%);
+    }
+    .visual-side svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    .info-overlay {
+        position: absolute;
+        left: 0; right: 0; bottom: 0;
+        padding: 40px 44px 36px;
+        background: linear-gradient(180deg, rgba(26,17,8,0) 0%, rgba(26,17,8,0.55) 55%, rgba(26,17,8,0.85) 100%);
+        color: #fff3e0;
+    }
+    .info-eyebrow {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: #ffd199;
+        margin-bottom: 10px;
+    }
+    .info-overlay h2 {
+        color: #fff3e0;
+        font-size: 26px;
+        font-weight: 800;
+        line-height: 1.3;
+        margin-bottom: 10px;
+        max-width: 380px;
+    }
+    .info-overlay p {
+        font-size: 13.5px;
+        color: #f0d9b8;
+        line-height: 1.6;
+        max-width: 360px;
+        margin-bottom: 18px;
+    }
+    .info-stats {
+        display: flex;
+        gap: 26px;
+    }
+    .info-stats div .n { font-family:'Poppins',sans-serif; font-weight: 800; font-size: 20px; color: #fff3e0; }
+    .info-stats div .l { font-size: 10.5px; font-weight: 600; color: #d9b98c; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    @media (max-width: 900px) {
+        body { flex-direction: column; }
+        .form-side { width: 100%; padding: 40px 26px; }
+        .visual-side { display: none; }
+    }
+
+    @media (max-width: 480px) {
+        .form-side { padding: 30px 18px; }
+        .brand { font-size: 18px; margin-bottom: 32px; }
+        .form-side h1 { font-size: 26px; }
+        .form-side .sub { font-size: 13px; margin-bottom: 26px; }
+        .field input { padding: 12px 14px; font-size: 13.5px; }
+        button[type="submit"] { padding: 13px; font-size: 14px; }
+        .home-btn { width: 100%; justify-content: center; margin-top: 28px; }
+        .divider { margin: 24px 0 18px; }
+    }
+</style>
+</head>
+<body>
+
+<div class="form-side">
+    <div class="brand">Split<span>Ease</span></div>
+
+    <h1>Hello again!</h1>
+    <div class="sub">Log in to settle up with your groups.</div>
+
+    <form method="post" action="../login/" id="loginForm" novalidate>
+        {% csrf_token %}
+        <div class="field" id="emailField">
+            <label for="T1">Email</label>
+            <input type="text" id="T1" name="T1" placeholder="you@example.com" required>
+            <div class="field-error">Enter a valid email address.</div>
+        </div>
+        <div class="field" id="passwordField">
+            <label for="T2">Password</label>
+            <input type="password" id="T2" name="T2" placeholder="••••••••" required minlength="6">
+            <div class="field-error">Password must be at least 6 characters.</div>
+        </div>
+        <div class="row-between">
+            <a href="mailto:kinchitgupta08@gmail.com?subject=SplitEase%20Password%20Help" title="Password reset isn't automated yet — email the owner directly">Forgot password? Contact owner</a>
+        </div>
+        <button type="submit">Sign in</button>
+
+        {% if msg %}
+        <div class="msg">{{ msg }}</div>
+        {% endif %}
+    </form>
+
+    <div class="divider">New here?</div>
+    <a href="../user_reg/" class="home-link" style="padding-top:0; color:#cc5500;">Create a free account →</a>
+
+    <a href="/" class="home-btn">← Back home</a>
+</div>
+
+<script>
+    (function () {
+        const form = document.getElementById('loginForm');
+        const email = document.getElementById('T1');
+        const password = document.getElementById('T2');
+        const emailField = document.getElementById('emailField');
+        const passwordField = document.getElementById('passwordField');
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        function validateEmail() {
+            const valid = emailPattern.test(email.value.trim());
+            emailField.classList.toggle('has-error', !valid);
+            email.classList.toggle('invalid', !valid);
+            return valid;
+        }
+
+        function validatePassword() {
+            const valid = password.value.length >= 3;
+            passwordField.classList.toggle('has-error', !valid);
+            password.classList.toggle('invalid', !valid);
+            return valid;
+        }
+
+        email.addEventListener('blur', validateEmail);
+        password.addEventListener('blur', validatePassword);
+        email.addEventListener('input', () => { if (emailField.classList.contains('has-error')) validateEmail(); });
+        password.addEventListener('input', () => { if (passwordField.classList.contains('has-error')) validatePassword(); });
+
+        form.addEventListener('submit', function (e) {
+            const emailOk = validateEmail();
+            const passwordOk = validatePassword();
+            if (!emailOk || !passwordOk) {
+                e.preventDefault();
+            }
+        });
+    })();
+</script>
+
+<div class="visual-side">
+    <svg viewBox="0 0 700 900" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="500" cy="220" r="120" fill="#fff3e0" opacity="0.9"/>
+        <circle cx="500" cy="220" r="160" fill="#ffe6c2" opacity="0.25"/>
+        <path d="M0 480 Q150 400 300 460 T700 440 V900 H0 Z" fill="#a8477a" opacity="0.35"/>
+        <path d="M0 560 Q200 500 380 550 T700 530 V900 H0 Z" fill="#7a3660" opacity="0.45"/>
+        <path d="M0 660 Q220 610 400 650 T700 630 V900 H0 Z" fill="#4f2a4a" opacity="0.6"/>
+        <path d="M0 760 Q250 700 420 750 T700 720 V900 H0 Z" fill="#2c1c34" opacity="0.75"/>
+
+        <!-- coins drifting like the reference stars -->
+        <g fill="#fff3e0" opacity="0.9" font-family="Poppins, sans-serif" font-weight="800" font-size="20">
+            <circle cx="120" cy="130" r="34" fill="#fff3e0" opacity="0.95"/>
+            <text x="120" y="137" text-anchor="middle" fill="#cc5500">₹</text>
+
+            <circle cx="230" cy="90" r="24" fill="#ffd199" opacity="0.85"/>
+            <text x="230" y="96" text-anchor="middle" fill="#7a2e02" font-size="15">₹</text>
+
+            <circle cx="70" cy="260" r="20" fill="#ffe6c2" opacity="0.8"/>
+        </g>
+
+        <!-- three friends silhouette, like the trees in the reference -->
+        <g fill="#1a1108" opacity="0.9">
+            <circle cx="150" cy="770" r="16"/>
+            <rect x="138" y="786" width="24" height="60" rx="10"/>
+
+            <circle cx="210" cy="750" r="18"/>
+            <rect x="196" y="768" width="28" height="72" rx="12"/>
+
+            <circle cx="270" cy="775" r="15"/>
+            <rect x="259" y="790" width="22" height="55" rx="9"/>
+        </g>
+    </svg>
+
+    <div class="info-overlay">
+        <div class="info-eyebrow">About SplitEase</div>
+        <h2>Group money, minus the awkward math.</h2>
+        <p>SplitEase keeps every shared expense — rent, trips, dinners — in one place, so your group always knows who paid, who owes, and how to settle up.</p>
+        <div class="info-stats">
+            <div><div class="n">2</div><div class="l">Split types</div></div>
+            <div><div class="n">₹0</div><div class="l">Cost to use</div></div>
+            <div><div class="n">100%</div><div class="l">Transparent</div></div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,19 +1,475 @@
-<h1>Registration</h1>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Sign up — SplitEase</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+    body {
+        font-family: 'Inter', sans-serif;
+        background: #ffffff;
+        color: #5a3d1a;
+        display: flex;
+        height: 100vh;
+    }
+    h1, h2 { font-family: 'Poppins', sans-serif; color: #3d2a12; }
 
-<form method="POST" action="../user_reg/">
-    {% csrf_token %}
-    <p>nickname:<input type="text" name="T1"></p>
-    <p>City:<input type="text" name="T2"></p>
-    <p>contact:<input type="text" name="T3"></p>
-    <p>UPI:<input type="text" name="T4"></p>
-    <p>Bio:<input type="text" name="T5"></p>
-    <p>email:<input type="text" name="T6"></p>
-    <p>password:<input type="text" name="T7"></p>
-    <p>confirm password:<input type="text" name="T8"></p>
+    /* ---------- LEFT: form ---------- */
+    .form-side {
+        width: 46%;
+        min-width: 340px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 26px 60px;
+        overflow: hidden;
+    }
+    .brand {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 800;
+        font-size: 18px;
+        color: #3d2a12;
+        margin-bottom: 14px;
+    }
+    .brand span { color: #ff8c1a; }
 
-    <button type="submit">submit</button>
-</form>
-{% if msg %}
-    {{msg}}
-    <a href = "../login/">Login Yourself</a>
-{% endif %}
+    .form-side h1 {
+        font-size: 24px;
+        font-weight: 800;
+        margin-bottom: 4px;
+    }
+    .form-side .sub {
+        color: #8a6a45;
+        font-size: 12.5px;
+        font-weight: 500;
+        margin-bottom: 14px;
+    }
+
+    .field-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 14px;
+    }
+    .field { margin-bottom: 9px; position: relative; }
+    .field.full { grid-column: 1 / -1; }
+    .field label {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #a3855e;
+        margin-bottom: 7px;
+    }
+    .field input {
+        width: 100%;
+        padding: 9px 13px;
+        border-radius: 10px;
+        border: 1.5px solid #f0ddc0;
+        background: #fffaf1;
+        color: #3d2408;
+        font-family: 'Inter', sans-serif;
+        font-size: 13px;
+        font-weight: 500;
+        outline: none;
+        transition: border-color 0.2s ease;
+    }
+    .field input:focus { border-color: #ff8c1a; }
+    .field input.invalid { border-color: #cc3300; background: #fff2ee; }
+
+    .field-error {
+        display: none;
+        color: #cc3300;
+        font-size: 10.5px;
+        font-weight: 600;
+        margin-top: 3px;
+    }
+    .field.has-error .field-error { display: block; }
+
+    button[type="submit"] {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 12px;
+        background: #cc5500;
+        color: #fff3e0;
+        font-family: 'Inter', sans-serif;
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+        margin-top: 4px;
+        box-shadow: 0 10px 24px rgba(204, 85, 0, 0.28);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    button[type="submit"]:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 28px rgba(204, 85, 0, 0.35);
+    }
+
+    .msg {
+        margin-top: 10px;
+        padding: 9px 13px;
+        background: #eaf6ef;
+        color: #2c7a4b;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 600;
+        text-align: center;
+    }
+    .msg a {
+        display: block;
+        margin-top: 6px;
+        color: #cc5500;
+        font-weight: 700;
+        text-decoration: none;
+    }
+    .msg a:hover { text-decoration: underline; }
+
+    .divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 14px 0 10px;
+        color: #c9b298;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    .divider::before, .divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: #f0ddc0;
+    }
+
+    .home-link {
+        display: block;
+        font-size: 12px;
+        color: #cc5500;
+        text-decoration: none;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    .home-link:hover { color: #ff8c1a; }
+
+    .home-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: fit-content;
+        padding: 10px 20px;
+        border-radius: 10px;
+        background: #1a1108;
+        color: #ffd199;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .home-btn:hover {
+        background: #000000;
+        transform: translateY(-2px);
+    }
+
+    /* ---------- RIGHT: illustration / project info ---------- */
+    .visual-side {
+        flex: 1;
+        position: relative;
+        margin: 18px 18px 18px 0;
+        border-radius: 28px;
+        overflow: hidden;
+        background: linear-gradient(160deg, #ffb15c 0%, #ff8c1a 30%, #cc5500 62%, #7a2e02 100%);
+    }
+    .visual-side svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    .info-overlay {
+        position: absolute;
+        left: 0; right: 0; bottom: 0;
+        padding: 32px 40px 30px;
+        background: linear-gradient(180deg, rgba(26,17,8,0) 0%, rgba(26,17,8,0.55) 55%, rgba(26,17,8,0.85) 100%);
+        color: #fff3e0;
+    }
+    .info-eyebrow {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: #ffd199;
+        margin-bottom: 10px;
+    }
+    .info-overlay h2 {
+        color: #fff3e0;
+        font-size: 26px;
+        font-weight: 800;
+        line-height: 1.3;
+        margin-bottom: 10px;
+        max-width: 380px;
+    }
+    .info-overlay p {
+        font-size: 13.5px;
+        color: #f0d9b8;
+        line-height: 1.6;
+        max-width: 360px;
+        margin-bottom: 18px;
+    }
+    .info-checklist {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .info-checklist div {
+        font-size: 12.5px;
+        color: #fff3e0;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .info-checklist div::before {
+        content: "✓";
+        color: #1a1108;
+        background: #ffd199;
+        width: 18px; height: 18px;
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 11px;
+        flex-shrink: 0;
+    }
+
+    @media (max-width: 900px) {
+        html, body { overflow: auto; }
+        body { flex-direction: column; height: auto; min-height: 100vh; }
+        .form-side { width: 100%; padding: 40px 26px; overflow: visible; }
+        .visual-side { display: none; }
+    }
+
+    @media (max-width: 480px) {
+        .form-side { padding: 28px 18px; }
+        .brand { font-size: 18px; margin-bottom: 24px; }
+        .form-side h1 { font-size: 24px; }
+        .form-side .sub { font-size: 13px; margin-bottom: 22px; }
+        .field-grid { grid-template-columns: 1fr; }
+        .field input { padding: 11px 13px; font-size: 13.5px; }
+        button[type="submit"] { padding: 13px; font-size: 14px; }
+        .home-btn { width: 100%; justify-content: center; }
+        .divider { margin: 20px 0 14px; }
+    }
+</style>
+</head>
+<body>
+
+<div class="form-side">
+    <div class="brand">Split<span>Ease</span></div>
+
+    <a href="../login/" class="home-link">Already have an account? Log in →</a>
+
+    <h1>Create your account</h1>
+    <div class="sub">Join a group and start splitting expenses in minutes.</div>
+
+    <form method="POST" action="../user_reg/" id="regForm" novalidate>
+        {% csrf_token %}
+
+        <div class="field-grid">
+            <div class="field" id="nicknameField">
+                <label for="T1">Nickname</label>
+                <input type="text" id="T1" name="T1" placeholder="What friends call you" required minlength="2">
+                <div class="field-error">Enter at least 2 characters.</div>
+            </div>
+
+            <div class="field" id="cityField">
+                <label for="T2">City</label>
+                <input type="text" id="T2" name="T2" placeholder="Your city" required>
+                <div class="field-error">City is required.</div>
+            </div>
+
+            <div class="field" id="contactField">
+                <label for="T3">Contact</label>
+                <input type="text" id="T3" name="T3" placeholder="10-digit phone number" required>
+                <div class="field-error">Enter a valid 10-digit contact number.</div>
+            </div>
+
+            <div class="field" id="upiField">
+                <label for="T4">UPI ID <span style="text-transform:none; color:#c9b298; font-weight:500;">(optional)</span></label>
+                <input type="text" id="T4" name="T4" placeholder="name@bank">
+                <div class="field-error">Enter a valid UPI ID (e.g. name@bank).</div>
+            </div>
+
+            <div class="field full" id="bioField">
+                <label for="T5">Bio</label>
+                <input type="text" id="T5" name="T5" placeholder="A line about yourself (optional)">
+            </div>
+
+            <div class="field full" id="emailField">
+                <label for="T6">Email</label>
+                <input type="text" id="T6" name="T6" placeholder="you@example.com" required>
+                <div class="field-error">Enter a valid email address.</div>
+            </div>
+
+            <div class="field" id="passwordField">
+                <label for="T7">Password</label>
+                <input type="password" id="T7" name="T7" placeholder="••••••••" required minlength="6">
+                <div class="field-error">At least 6 characters.</div>
+            </div>
+
+            <div class="field" id="confirmField">
+                <label for="T8">Confirm password</label>
+                <input type="password" id="T8" name="T8" placeholder="••••••••" required minlength="6">
+                <div class="field-error">Passwords don't match.</div>
+            </div>
+        </div>
+
+        <button type="submit">Create account</button>
+
+        {% if msg %}
+        <div class="msg">
+            {{ msg }}
+            <a href="../login/">Login Yourself</a>
+        </div>
+        {% endif %}
+    </form>
+
+    <div class="divider">Already registered?</div>
+    <a href="/" class="home-btn">← Back home</a>
+</div>
+
+<div class="visual-side">
+    <svg viewBox="0 0 700 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <radialGradient id="glow" cx="50%" cy="38%" r="60%">
+                <stop offset="0%" stop-color="#ffd199" stop-opacity="0.55"/>
+                <stop offset="100%" stop-color="#ffd199" stop-opacity="0"/>
+            </radialGradient>
+        </defs>
+        <rect x="0" y="0" width="700" height="900" fill="url(#glow)"/>
+
+        <!-- concentric rings -->
+        <circle cx="350" cy="360" r="230" fill="none" stroke="#fff3e0" stroke-opacity="0.18" stroke-width="1.5"/>
+        <circle cx="350" cy="360" r="170" fill="none" stroke="#fff3e0" stroke-opacity="0.22" stroke-width="1.5"/>
+        <circle cx="350" cy="360" r="110" fill="none" stroke="#fff3e0" stroke-opacity="0.28" stroke-width="1.5"/>
+
+        <!-- receipt card, tilted -->
+        <g transform="translate(350,355) rotate(-8)">
+            <rect x="-115" y="-160" width="230" height="300" rx="18" fill="#fff8ee" opacity="0.97"/>
+            <rect x="-90" y="-125" width="140" height="12" rx="6" fill="#e0c39a"/>
+            <rect x="-90" y="-98" width="180" height="8" rx="4" fill="#f0ddc0"/>
+            <rect x="-90" y="-78" width="180" height="8" rx="4" fill="#f0ddc0"/>
+            <rect x="-90" y="-58" width="150" height="8" rx="4" fill="#f0ddc0"/>
+            <rect x="-90" y="-38" width="180" height="8" rx="4" fill="#f0ddc0"/>
+            <rect x="-90" y="10" width="180" height="1.5" fill="#e0c39a"/>
+            <rect x="-90" y="30" width="90" height="12" rx="6" fill="#3d2a12"/>
+            <rect x="30" y="30" width="60" height="12" rx="6" fill="#cc5500"/>
+            <circle cx="-90" cy="90" r="7" fill="#ffd199"/>
+            <circle cx="-65" cy="90" r="7" fill="#ffd199"/>
+            <circle cx="-40" cy="90" r="7" fill="#ffd199"/>
+            <circle cx="-15" cy="90" r="7" fill="#ffd199"/>
+        </g>
+
+        <!-- friend avatars orbiting the receipt -->
+        <g>
+            <circle cx="150" cy="200" r="30" fill="#fff3e0"/>
+            <text x="150" y="209" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="800" font-size="20" fill="#cc5500">A</text>
+
+            <circle cx="560" cy="230" r="26" fill="#ffd199"/>
+            <text x="560" y="238" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="800" font-size="18" fill="#7a2e02">R</text>
+
+            <circle cx="580" cy="520" r="32" fill="#fff3e0"/>
+            <text x="580" y="529" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="800" font-size="20" fill="#cc5500">K</text>
+
+            <circle cx="130" cy="560" r="24" fill="#ffe6c2"/>
+            <text x="130" y="567" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="800" font-size="16" fill="#7a2e02">S</text>
+
+            <circle cx="350" cy="130" r="18" fill="#fff3e0" opacity="0.85"/>
+            <circle cx="330" cy="640" r="14" fill="#ffd199" opacity="0.75"/>
+        </g>
+
+        <!-- dashed connector lines linking friends to the receipt -->
+        <g stroke="#fff3e0" stroke-opacity="0.4" stroke-width="1.5" stroke-dasharray="4 6" fill="none">
+            <path d="M172 218 Q260 260 265 300"/>
+            <path d="M538 244 Q460 270 440 300"/>
+            <path d="M552 500 Q470 460 445 420"/>
+            <path d="M152 542 Q250 490 265 430"/>
+        </g>
+    </svg>
+
+    <div class="info-overlay">
+        <div class="info-eyebrow">Why join SplitEase</div>
+        <h2>One receipt, everyone's share.</h2>
+        <p>Add your details once — your group sees who's in, splits fair, and settles up without the group-chat math.</p>
+        <div class="info-checklist">
+            <div>Free forever, no hidden fees</div>
+            <div>Equal or custom splits</div>
+            <div>Instant settle-up tracking</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const form = document.getElementById('regForm');
+
+        const nickname = document.getElementById('T1');
+        const city = document.getElementById('T2');
+        const contact = document.getElementById('T3');
+        const upi = document.getElementById('T4');
+        const email = document.getElementById('T6');
+        const password = document.getElementById('T7');
+        const confirm = document.getElementById('T8');
+
+        const fields = {
+            nickname: { input: nickname, wrap: document.getElementById('nicknameField') },
+            city: { input: city, wrap: document.getElementById('cityField') },
+            contact: { input: contact, wrap: document.getElementById('contactField') },
+            upi: { input: upi, wrap: document.getElementById('upiField') },
+            email: { input: email, wrap: document.getElementById('emailField') },
+            password: { input: password, wrap: document.getElementById('passwordField') },
+            confirm: { input: confirm, wrap: document.getElementById('confirmField') },
+        };
+
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const upiPattern = /^[\w.\-]{2,}@[a-zA-Z]{2,}$/;
+        const contactPattern = /^\d{10}$/;
+
+        function setValid(key, valid) {
+            fields[key].wrap.classList.toggle('has-error', !valid);
+            fields[key].input.classList.toggle('invalid', !valid);
+            return valid;
+        }
+
+        function validateNickname() { return setValid('nickname', nickname.value.trim().length >= 2); }
+        function validateCity() { return setValid('city', city.value.trim().length > 0); }
+        function validateContact() { return setValid('contact', contactPattern.test(contact.value.trim())); }
+        function validateUpi() {
+            const val = upi.value.trim();
+            if (val.length === 0) { return setValid('upi', true); }
+            return setValid('upi', upiPattern.test(val));
+        }
+        function validateEmail() { return setValid('email', emailPattern.test(email.value.trim())); }
+        function validatePassword() { return setValid('password', password.value.length >= 6); }
+        function validateConfirm() { return setValid('confirm', confirm.value.length >= 6 && confirm.value === password.value); }
+
+        const validators = {
+            nickname: validateNickname, city: validateCity, contact: validateContact,
+            upi: validateUpi, email: validateEmail, password: validatePassword, confirm: validateConfirm
+        };
+
+        Object.keys(validators).forEach(function (key) {
+            const input = fields[key].input;
+            input.addEventListener('blur', validators[key]);
+            input.addEventListener('input', function () {
+                if (fields[key].wrap.classList.contains('has-error')) validators[key]();
+                if (key === 'password' && fields.confirm.wrap.classList.contains('has-error')) validateConfirm();
+            });
+        });
+
+        form.addEventListener('submit', function (e) {
+            const results = Object.keys(validators).map(function (key) { return validators[key](); });
+            if (results.includes(false)) {
+                e.preventDefault();
+            }
+        });
+    })();
+</script>
+
+</body>
+</html>

@@ -44,7 +44,7 @@ def show_admin(request):
         user = request.session['usertype']
         if user == 'admin':
             data = Admin.objects.all()
-            return render(request,'admin_access.html',{'data':data})
+            return render(request,'show_admin.html',{'data':data})
         else:
             return HttpResponseRedirect('../autherror/')
     else:

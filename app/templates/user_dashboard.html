@@ -1,77 +1,676 @@
-<h1>Dashboard</h1>
-<h2>If you create a group only you can delete expense</h2>
-{% if data %}
-<form action="../create_group/" method="post">
-    {% csrf_token %}
-    <input type="hidden" name="H1" value="{{data.user_id}}">
-    <button type="submit" >Add Group</button>
-</form>
-<a href="../join_group/"><button type="submit">Join Group</button> </a>
-<hr>
-            Nickname:{{data.nickname}}<br>
-            Address:{{data.address}}<br>
-            Contact:{{data.contact}}<br>
-            UPI_ID:{{data.upi_id}}<br>
-            Bio:{{data.bio}}<br>
-            Email:{{data.email}}<br>
-        <a href="../edit_user/"><button type="submit">Edit Profile</button></a>
-{% endif %}
-<hr>
-<h2>Your group details</h2>
-{% if group %}
-    {% for g in group %}
-        <a href="../group_dashboard/{{g.group_id}}/">
-        group_name: {{g.group_name}}<br>
-        passkey: {{g.passkey}}<br>
-        </a>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard — SplitEase</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        /* MAIN MIDDLE SECTION (Light Clean Base) */
+        --bg-main: #ffffff;
+        --border-color: #f5ddb0;
+        --text-primary: #3d2a12;       /* Dark Espresso Titles */
+        --text-body: #5a3d1a;
+        --text-muted: #8a6a45;
+        --card-bg-warm: #fff8ee;       /* Soft Light Cream Cards */
 
-        <form action="../update_group/" method="POST">
-            {% csrf_token %}
-            <input type="hidden" name="H1" value="{{g.group_id}}">
-            <button type="submit" >Update Group</button>
-        </form>
-        <form action="../del_group/" onsubmit="return confirm('Are you sure you want to delete this group?')" method="post">
-            {% csrf_token %}
-            <input type="hidden" name="H2" value="{{g.group_id}}">
-            <button type="submit" >Delete Group</button>
-        </form>
-    {% endfor %}
-{% else %}
-<p>Empty group</p>
-{% endif %}
-<hr>
-{% for m in member %}
-        <a href="../group_dashboard/{{m.group.group_id}}/">
-        {{m.group.group_name}}<br>
-        </a><br>
-        <form action="../leave_group/" method="POST" onsubmit="return confirm('Are you sure you want to leave this group?')">
-            {% csrf_token %}
-            <input type="hidden" name="H1" value="{{m.group.group_id}}">
-            <button type="submit" >Leave Group</button>
-        </form>
-{% endfor %}
+        /* LEFT & RIGHT SIDEBARS ONLY (Rich Dark Brown) */
+        --bg-sidebar: #24160a;         /* Rich Dark Brown Sidebar Background */
+        --sidebar-card-bg: #332010;    /* Dark Card Container Background */
+        --sidebar-card-border: #4a311a;/* Subtle Dark Border */
+        --sidebar-text-main: #ffffff;  /* High Contrast White Text */
+        --sidebar-text-muted: #d1b89d; /* Warm Muted Text */
 
-{% if received %}
-    {% for r in received %}
-        {{r.user.nickname}}<br>
-        {{r.amount}}<br>
-        {{r.payment_method}}<br>
-        {{r.remarks}}<br>
-    {% endfor %}
-<form action="../delete_payment/" method="post" onsubmit="return confirm('Are you sure you want to delete all transactions?')">
-    {% csrf_token %}
-    <button type="submit">Delete All Transactions</button>
-</form>
-{% else %}
-<p>Empty payment record</p>
-{% endif %}
+        /* Accent Colors */
+        --orange-accent: #ff8c1a;    /* Vivid Brand Orange */
+        --orange-dark: #120b04;
+        --danger-color: #ff5252;     /* Red for Delete/Leave */
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* PREVENT WHOLE PAGE FROM SCROLLING */
+    html, body {
+        width: 100%;
+        height: 100vh;
+        max-height: 100vh;
+        overflow: hidden;
+        font-family: 'Inter', sans-serif;
+        background: var(--bg-main);
+        color: var(--text-body);
+    }
+
+    h1, h2, h3 { font-family: 'Poppins', sans-serif; color: var(--text-primary); }
+    a { color: var(--text-primary); text-decoration: none; font-weight: 700; }
+
+    /* Custom Smooth Scrollbars for panels */
+    ::-webkit-scrollbar {
+        width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+        background: rgba(61, 42, 18, 0.2);
+        border-radius: 4px;
+    }
+    .sidebar-left::-webkit-scrollbar-thumb,
+    .sidebar-right::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.15);
+    }
+
+    /* ================= OVERLAYS ================= */
+    .overlay-left, .overlay-right {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 40;
+    }
+
+    /* ================= SHELL CONTAINER ================= */
+    .shell {
+        display: grid;
+        grid-template-columns: 270px 1fr 270px;
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden; /* Stops overall page layout from scrolling */
+    }
+
+    /* ================= LEFT SIDEBAR (DARK BROWN - INDEPENDENT SCROLL) ================= */
+    .sidebar-left {
+        background: var(--bg-sidebar);
+        border-right: 1px solid var(--sidebar-card-border);
+        padding: 24px 18px 26px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        height: 100vh;
+        overflow-y: auto; /* Independent Scroll */
+        z-index: 10;
+    }
+    .brand {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 800;
+        font-size: 22px;
+        color: var(--sidebar-text-main);
+    }
+    .brand .dot { color: var(--orange-accent); }
+
+    .profile-card {
+        background: var(--sidebar-card-bg);
+        border: 1px solid var(--sidebar-card-border);
+        border-radius: 16px;
+        padding: 14px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+    .profile-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .avatar {
+        width: 42px; height: 42px;
+        border-radius: 50%;
+        background: var(--orange-accent);
+        color: #120b04;
+        display: flex; align-items: center; justify-content: center;
+        font-family: 'Poppins', sans-serif;
+        font-weight: 800;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+    .profile-top .p-name {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 700;
+        font-size: 14px;
+        color: var(--sidebar-text-main);
+        line-height: 1.2;
+    }
+    .profile-top .p-email {
+        font-size: 11px;
+        color: var(--sidebar-text-muted);
+        font-weight: 500;
+        word-break: break-all;
+    }
+    .profile-details {
+        font-size: 11.5px;
+        color: var(--sidebar-text-muted);
+        font-weight: 500;
+        line-height: 1.8;
+        border-top: 1px dashed var(--sidebar-card-border);
+        padding-top: 8px;
+        margin-bottom: 10px;
+    }
+    .profile-details b { color: var(--sidebar-text-main); }
+    .edit-profile-btn {
+        display: block;
+        text-align: center;
+        background: rgba(255, 140, 26, 0.15);
+        color: var(--orange-accent);
+        border: 1px solid var(--orange-accent);
+        border-radius: 10px;
+        padding: 8px;
+        font-weight: 700;
+        font-size: 12px;
+        transition: all 0.15s ease;
+    }
+    .edit-profile-btn:hover { background: var(--orange-accent); color: #120b04; }
+
+    .nav-label {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 800;
+        font-size: 12px;
+        color: var(--sidebar-text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .group-nav-list { display: flex; flex-direction: column; gap: 7px; }
+    .group-nav-item {
+        background: var(--sidebar-card-bg);
+        border: 1px solid var(--sidebar-card-border);
+        border-radius: 12px;
+        padding: 9px 11px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    .group-nav-item .g-link {
+        font-size: 13px;
+        color: var(--sidebar-text-main);
+        font-weight: 700;
+    }
+    .group-nav-item .g-link:hover { color: var(--orange-accent); }
+    .group-nav-item form { margin: 0; }
+    .leave-btn {
+        background: rgba(255, 82, 82, 0.15);
+        border: 1px solid rgba(255, 82, 82, 0.3);
+        color: var(--danger-color);
+        border-radius: 8px;
+        font-size: 10px;
+        font-weight: 800;
+        padding: 5px 8px;
+        cursor: pointer;
+        font-family: 'Inter', sans-serif;
+        transition: all 0.15s ease;
+    }
+    .leave-btn:hover { background: var(--danger-color); color: #ffffff; }
+
+    .empty-mini {
+        font-size: 12px;
+        color: var(--sidebar-text-muted);
+        font-weight: 600;
+        background: var(--sidebar-card-bg);
+        border: 1px dashed var(--sidebar-card-border);
+        border-radius: 12px;
+        padding: 12px;
+        text-align: center;
+    }
+
+    .logout-link {
+        margin-top: auto;
+        text-align: center;
+        background: var(--orange-accent);
+        color: #120b04;
+        border: none;
+        border-radius: 12px;
+        padding: 11px;
+        font-weight: 800;
+        font-size: 13px;
+        transition: all 0.15s ease;
+    }
+    .logout-link:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    /* ================= MAIN MIDDLE CONTENT (LIGHT - INDEPENDENT SCROLL) ================= */
+    .main {
+        padding: 28px 34px 60px;
+        background: var(--bg-main);
+        height: 100vh;
+        overflow-y: auto; /* Independent Scroll for Main Content */
+    }
+    .top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+    .top-bar h1 { font-size: 28px; font-weight: 800; color: var(--text-primary); }
+    .top-bar .sub { font-size: 13px; color: var(--text-muted); font-weight: 500; margin-top: 4px; }
+    .top-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .fun-btn {
+        font-family: 'Inter', sans-serif;
+        font-weight: 700;
+        font-size: 13px;
+        padding: 11px 20px;
+        border-radius: 12px;
+        border: none;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .fun-btn:hover { transform: translateY(-2px); }
+    .btn-create { background: var(--orange-accent); color: #120b04; }
+    .btn-join { background: #24160a; color: var(--orange-accent); }
+
+    /* Stat Cards (Middle Section) */
+    .stat-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin-bottom: 26px;
+    }
+    .stat-card {
+        background: var(--card-bg-warm);
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        padding: 20px 22px;
+        position: relative;
+        overflow: hidden;
+    }
+    .stat-card .s-label {
+        font-size: 12px;
+        color: var(--text-muted);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+    }
+    .stat-card .s-value {
+        font-family: 'Poppins', sans-serif;
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--orange-accent);
+    }
+    .stat-card .s-icon {
+        position: absolute;
+        right: 14px; bottom: 10px;
+        font-size: 34px;
+        opacity: 0.3;
+    }
+
+    hr { border: none; border-top: 1px dashed var(--border-color); margin: 24px 0; }
+
+    h2.section-title { font-size: 19px; font-weight: 800; margin-bottom: 14px; color: var(--text-primary); }
+
+    /* Bill / Managed Groups Cards */
+    .bill-list { display: flex; flex-direction: column; gap: 12px; }
+    .bill-card {
+        background: var(--card-bg-warm);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 16px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        transition: transform 0.15s ease;
+    }
+    .bill-card:hover { transform: translateY(-2px); border-color: var(--orange-accent); }
+    .bill-info { display: flex; align-items: center; gap: 12px; }
+    .bill-emoji {
+        width: 42px; height: 42px;
+        border-radius: 12px;
+        background: #ffffff;
+        border: 1px solid var(--border-color);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+    .bill-name { font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 15px; color: var(--text-primary); }
+    .bill-passkey {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        color: #1a1108;
+        background: #ffe6c2;
+        padding: 3px 9px;
+        border-radius: 7px;
+        margin-top: 4px;
+    }
+    .bill-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .bill-actions button, .bill-actions a button {
+        font-family: 'Inter', sans-serif;
+        font-weight: 700;
+        font-size: 12px;
+        padding: 8px 14px;
+        border-radius: 9px;
+        border: 1px solid var(--border-color);
+        cursor: pointer;
+        background: #ffffff;
+        color: var(--text-primary);
+        transition: all 0.15s ease;
+    }
+    .btn-open { background: var(--orange-accent) !important; color: #1a1108 !important; border-color: var(--orange-accent) !important; }
+    .btn-update-b { background: #ffffff !important; color: var(--text-primary) !important; }
+    .btn-delete-b { background: #fbe2e2 !important; color: #c94f4f !important; border-color: #f2baba !important; }
+    .btn-delete-b:hover { background: #c94f4f !important; color: #ffffff !important; }
+
+    .empty-state {
+        border: 1px dashed var(--border-color);
+        border-radius: 16px;
+        padding: 26px;
+        text-align: center;
+        color: var(--text-muted);
+        font-weight: 600;
+        font-family: 'Poppins', sans-serif;
+        font-size: 14px;
+        background: var(--card-bg-warm);
+    }
+
+    /* ================= RIGHT SIDEBAR (DARK BROWN - INDEPENDENT SCROLL) ================= */
+    .sidebar-right {
+        background: var(--bg-sidebar);
+        border-left: 1px solid var(--sidebar-card-border);
+        padding: 24px 18px 26px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        height: 100vh;
+        overflow-y: auto; /* Independent Scroll */
+        z-index: 10;
+    }
+    .txn-list { display: flex; flex-direction: column; gap: 8px; }
+    .txn-item {
+        background: var(--sidebar-card-bg);
+        border: 1px solid var(--sidebar-card-border);
+        border-radius: 12px;
+        padding: 10px 12px;
+        font-size: 11.5px;
+        font-weight: 500;
+        color: var(--sidebar-text-muted);
+    }
+    .txn-item .t-name {
+        font-family: 'Poppins', sans-serif;
+        font-size: 12.5px;
+        color: var(--sidebar-text-main);
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 4px;
+    }
+    .txn-item .t-name::before {
+        content: "₹";
+        width: 20px; height: 20px;
+        background: rgba(255, 140, 26, 0.2);
+        color: var(--orange-accent);
+        border-radius: 6px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 11px;
+        font-weight: 800;
+    }
+    .txn-item .t-line b { color: var(--sidebar-text-main); }
+    .clear-txn-btn {
+        width: 100%;
+        background: rgba(255, 82, 82, 0.15);
+        border: 1px solid rgba(255, 82, 82, 0.3);
+        color: var(--danger-color);
+        border-radius: 10px;
+        padding: 10px;
+        font-weight: 800;
+        font-size: 11.5px;
+        cursor: pointer;
+        margin-top: 2px;
+        transition: all 0.15s ease;
+    }
+    .clear-txn-btn:hover { background: var(--danger-color); color: #ffffff; }
+
+    /* ================= MOBILE NAV TOGGLES ================= */
+    .menu-bar {
+        display: none;
+        gap: 10px;
+        padding: 12px 16px;
+        background: var(--bg-sidebar);
+        border-bottom: 1px solid var(--sidebar-card-border);
+    }
+    .menu-toggle {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--sidebar-card-bg);
+        color: var(--sidebar-text-main);
+        border: 1px solid var(--sidebar-card-border);
+        border-radius: 10px;
+        padding: 8px 12px;
+        font-weight: 700;
+        font-size: 13px;
+        cursor: pointer;
+    }
+    #nav-toggle-left, #nav-toggle-right { display: none; }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 1150px) {
+        .shell { grid-template-columns: 260px 1fr; }
+        .sidebar-right {
+            position: fixed;
+            right: 0; top: 0;
+            width: 280px;
+            height: 100vh;
+            transform: translateX(100%);
+            transition: transform 0.25s ease;
+            z-index: 50;
+            box-shadow: -10px 0 30px rgba(0,0,0,0.3);
+        }
+        #nav-toggle-right:checked ~ .overlay-right { display: block; }
+        #nav-toggle-right:checked ~ .shell .sidebar-right { transform: translateX(0); }
+        .menu-bar { display: flex; }
+        .menu-bar .toggle-left-label { display: none; }
+    }
+    @media (max-width: 1000px) {
+        body { overflow: hidden; }
+        .shell {
+            grid-template-columns: 1fr;
+            height: calc(100vh - 53px); /* Subtract header height for mobile */
+        }
+        .main { height: calc(100vh - 53px); }
+        .sidebar-left {
+            position: fixed;
+            left: 0; top: 0;
+            width: 270px;
+            height: 100vh;
+            transform: translateX(-100%);
+            transition: transform 0.25s ease;
+            z-index: 50;
+            box-shadow: 10px 0 30px rgba(0,0,0,0.3);
+        }
+        #nav-toggle-left:checked ~ .overlay-left { display: block; }
+        #nav-toggle-left:checked ~ .shell .sidebar-left { transform: translateX(0); }
+        .menu-bar .toggle-left-label { display: flex; }
+        .main { padding: 20px 20px 50px; }
+    }
+    @media (max-width: 640px) {
+        .top-bar h1 { font-size: 22px; }
+        .fun-btn { padding: 9px 15px; font-size: 12.5px; }
+        .top-actions { width: 100%; }
+        .top-actions .fun-btn, .top-actions form { flex: 1; }
+        .top-actions button { width: 100%; }
+        .bill-card { flex-direction: column; align-items: flex-start; }
+        .stat-row { grid-template-columns: 1fr 1fr; }
+    }
+</style>
+</head>
+<body>
+
+<input type="checkbox" id="nav-toggle-left">
+<input type="checkbox" id="nav-toggle-right">
+
+<!-- Overlays -->
+<label for="nav-toggle-left" class="overlay-left"></label>
+<label for="nav-toggle-right" class="overlay-right"></label>
+
+<div class="menu-bar">
+    <label for="nav-toggle-left" class="menu-toggle toggle-left-label">☰ Groups</label>
+    <label for="nav-toggle-right" class="menu-toggle" style="margin-left:auto;">💸 Transactions</label>
+</div>
+
+<div class="shell">
+
+    <!-- ================= LEFT SIDEBAR (DARK BROWN) ================= -->
+    <div class="sidebar-left">
+        <div class="brand">Split<span class="dot">Ease</span></div>
+
+        {% if data %}
+        <div class="profile-card">
+            <div class="profile-top">
+                <div class="avatar">{{data.nickname|slice:":1"|upper}}</div>
+                <div>
+                    <div class="p-name">{{data.nickname}}</div>
+                    <div class="p-email">{{data.email}}</div>
+                </div>
+            </div>
+            <div class="profile-details">
+                <b>Contact:</b> {{data.contact}}<br>
+                <b>UPI:</b> {{data.upi_id}}<br>
+                <b>Address:</b> {{data.address}}<br>
+                <b>Bio:</b> {{data.bio}}
+            </div>
+            <a class="edit-profile-btn" href="../edit_user/">Edit Profile</a>
+        </div>
+        {% endif %}
+
+        <div>
+            <div class="nav-label">My Groups</div>
+            {% if member %}
+            <div class="group-nav-list">
+                {% for m in member %}
+                <div class="group-nav-item">
+                    <a class="g-link" href="../group_dashboard/{{m.group.group_id}}/">{{m.group.group_name}}-></a>
+                    <form action="../leave_group/" method="POST" onsubmit="return confirm('Leave this group?')">
+                        {% csrf_token %}
+                        <input type="hidden" name="H1" value="{{m.group.group_id}}">
+                        <button type="submit" class="leave-btn">Leave</button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-mini">No groups joined yet</div>
+            {% endif %}
+        </div>
+
+        <a class="logout-link" href="../logout/">Logout</a>
+    </div>
+
+    <!-- ================= MAIN MIDDLE CONTENT (LIGHT) ================= -->
+    <div class="main">
+
+        <div class="top-bar">
+            <div>
+                <h1>Hey{% if data %}, {{data.nickname}}{% endif %}</h1>
+                <div class="sub">*Only the group creator can delete an expense</div>
+            </div>
+            <div class="top-actions">
+                {% if data %}
+                <form action="../create_group/" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="H1" value="{{data.user_id}}">
+                    <button type="submit" class="fun-btn btn-create">Create Group</button>
+                </form>
+                {% endif %}
+                <a href="../join_group/"><button type="button" class="fun-btn btn-join">Join Group</button></a>
+            </div>
+        </div>
+
+        <div class="stat-row">
+            <div class="stat-card">
+                <div class="s-label">Groups You Manage</div>
+                <div class="s-value">{{group|length}}</div>
+                <div class="s-icon">👑</div>
+            </div>
+            <div class="stat-card">
+                <div class="s-label">Groups Joined</div>
+                <div class="s-value">{{member|length}}</div>
+                <div class="s-icon">👥</div>
+            </div>
+            <div class="stat-card">
+                <div class="s-label">Payments Received</div>
+                <div class="s-value">{{received|length}}</div>
+                <div class="s-icon">💸</div>
+            </div>
+        </div>
+
+        <hr>
+
+        <h2 class="section-title">Groups You Manage</h2>
+        {% if group %}
+        <div class="bill-list">
+            {% for g in group %}
+            <div class="bill-card">
+                <div class="bill-info">
+                    <div class="bill-emoji">👥</div>
+                    <div>
+                        <div class="bill-name">{{g.group_name}}</div>
+                        <span class="bill-passkey">🔑 {{g.passkey}}</span>
+                    </div>
+                </div>
+                <div class="bill-actions">
+                    <a href="../group_dashboard/{{g.group_id}}/"><button type="button" class="btn-open">Open</button></a>
+                    <form action="../update_group/" method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="H1" value="{{g.group_id}}">
+                        <button type="submit" class="btn-update-b">Update</button>
+                    </form>
+                    <form action="../del_group/" onsubmit="return confirm('Are you sure you want to delete this group?')" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="H2" value="{{g.group_id}}">
+                        <button type="submit" class="btn-delete-b">Delete</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">You haven't created a group yet — tap "Create Group" above</div>
+        {% endif %}
+
+    </div>
+
+    <!-- ================= RIGHT SIDEBAR (DARK BROWN) ================= -->
+    <div class="sidebar-right">
+        <div class="nav-label">Transactions</div>
+        {% if received %}
+        <div class="txn-list">
+            {% for r in received %}
+            <div class="txn-item">
+                <div class="t-name">{{r.user.nickname}}</div>
+                <div class="t-line">Amount: <b>{{r.amount}}</b></div>
+                <div class="t-line">Via: <b>{{r.payment_method}}</b></div>
+                <div class="t-line">{{r.remarks}}</div>
+            </div>
+            {% endfor %}
+        </div>
+        <form action="../delete_payment/" method="post" onsubmit="return confirm('Delete all transactions?')">
+            {% csrf_token %}
+            <button type="submit" class="clear-txn-btn">Clear All Transactions</button>
+        </form>
+        {% else %}
+        <div class="empty-mini">No payments yet</div>
+        {% endif %}
+    </div>
+
+</div>
 
 <script>
-    window.addEventListener('pageshow', function () {
+    window.addEventListener('pageshow', function (event) {
         if (event.persisted) {
             window.location.reload();
         }
     });
+    document.querySelectorAll('.sidebar-left a, .sidebar-left button, .sidebar-right a, .sidebar-right button').forEach(function(el){
+        el.addEventListener('click', function(){
+            var l = document.getElementById('nav-toggle-left');
+            var r = document.getElementById('nav-toggle-right');
+            if (l) l.checked = false;
+            if (r) r.checked = false;
+        });
+    });
 </script>
-<a href="../logout/">Logout</a>
 
+</body>
+</html>

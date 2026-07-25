@@ -1,65 +1,691 @@
-<h2>Group Dashboard</h2><p></p><h3> the fees are show on particular person in his dashboard</h3>
-<h3>Only leader who create group can delete expenses</h3>
-{% if group %}
-    <h2>{{ group.group_name }}</h2>
-<hr>
-{% if member %}
-    {% for m in member %}
-        {{m.user.nickname}}<br>
-        {{m.user.email}}<br>
-        {{m.user.contact}}
-        <hr>
-    {% endfor %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Group Dashboard — SplitEase</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+    :root {
+        /* MAIN MIDDLE SECTION */
+        --bg-main: #fcf9f4;            /* Soft Cream Warm Base */
+        --border-color: #f2e2cb;
+        --border-accent: #f5b958;
+        --text-primary: #2e1a0c;       /* Deep Espresso */
+        --text-body: #594231;
+        --text-muted: #8c7360;
+        --card-bg: #ffffff;            /* Clean White Cards */
 
-{% endif %}
-{% if expense %}
-    {% for m in expense %}
-        Category:{{m.category}}<br>
-        Spit_Time{{m.time}}<br>
-        Location:{{m.location}}<br>
-        Total Amount:{{m.amount}}<br>
+        /* SIDEBAR (LEFT ONLY) */
+        --bg-sidebar: #1f1208;         /* Deep Onyx Brown */
+        --sidebar-card-bg: #2d1a0d;
+        --sidebar-card-border: #442a17;
+        --sidebar-text-main: #ffffff;
+        --sidebar-text-muted: #cbb29c;
 
-    {% for s in m.expensesplit_set.all %}
-            {{s.user.nickname}} need to pay  {{s.amount}}<br>
-            <form action="../payment/" method="post">
-                {% csrf_token %}
-                <input type="hidden" name="Q1" value="{{group.group_id}}">
-                <input type="hidden" name="Q2" value="{{m.expense_id}}">
-                <input type="hidden" name="Q3" value="{{s.split_id}}">
-                <button type="submit">Pay</button>
-            </form>
-<hr>
-            <form action="../edit_expense/" method="post">
-                {% csrf_token %}
-                <input type="hidden" name="A1" value="{{group.group_id}}">
-                <input type="hidden" name="A2" value="{{s.split_id}}">
-                <input type="hidden" name="A3" value="{{m.expense_id}}">
-                <button type="submit">edit expense</button>
-            </form>
-{% endfor %}
-            {% if leader %}
-                <form action="../../delete_expense/" method="post" onsubmit="return confirm('Are you sure you want Delete this Expense ?')">
-                    {% csrf_token %}
-                    <input type="hidden" name="D1" value="{{m.expense_id}}">
-                    <input type="hidden" name="D2" value="{{group.group_id}}">
-                    <button type="submit">Delete</button>
-                </form>
+        /* Accents & Line Highlights */
+        --orange-primary: #ff8c1a;
+        --line-accent: #ff7700;        /* Highlight Color for Header Line */
+        --orange-gradient: linear-gradient(135deg, #ff8c1a 0%, #e06d00 100%);
+        --orange-soft: #fff6eb;
+        --danger-color: #e63946;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+        width: 100%;
+        height: 100vh;
+        max-height: 100vh;
+        overflow: hidden;
+        font-family: 'Inter', sans-serif;
+        background: var(--bg-main);
+        color: var(--text-body);
+    }
+
+    h1, h2, h3, h4 { font-family: 'Poppins', sans-serif; color: var(--text-primary); }
+    a { color: var(--text-primary); text-decoration: none; font-weight: 700; }
+
+    ::-webkit-scrollbar { width: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(61, 42, 18, 0.2); border-radius: 4px; }
+
+    /* ================= 2-COLUMN SHELL ================= */
+    .shell {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+    }
+
+    /* ================= LEFT SIDEBAR ================= */
+    .sidebar-left {
+        background: var(--bg-sidebar);
+        border-right: 1px solid var(--sidebar-card-border);
+        padding: 24px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        height: 100vh;
+        overflow-y: auto;
+        z-index: 10;
+    }
+
+    .brand { font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 24px; color: var(--sidebar-text-main); }
+    .brand .dot { color: var(--orange-primary); }
+
+    .back-dash-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--sidebar-card-bg);
+        color: var(--sidebar-text-main);
+        border: 1px solid var(--sidebar-card-border);
+        border-radius: 12px;
+        padding: 10px 14px;
+        font-size: 13px;
+        font-weight: 700;
+        transition: all 0.2s ease;
+    }
+    .back-dash-btn:hover { border-color: var(--orange-primary); color: var(--orange-primary); }
+
+    .nav-label {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 800;
+        font-size: 11px;
+        color: var(--sidebar-text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .member-list { display: flex; flex-direction: column; gap: 8px; }
+    .member-card {
+        background: var(--sidebar-card-bg);
+        border: 1px solid var(--sidebar-card-border);
+        border-radius: 14px;
+        padding: 10px 12px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .m-avatar {
+        width: 34px; height: 34px;
+        border-radius: 50%;
+        background: var(--orange-gradient);
+        color: #ffffff;
+        display: flex; align-items: center; justify-content: center;
+        font-family: 'Poppins', sans-serif;
+        font-weight: 800;
+        font-size: 13px;
+    }
+    .m-info { overflow: hidden; }
+    .m-name { font-weight: 700; font-size: 13px; color: var(--sidebar-text-main); }
+    .m-sub { font-size: 10.5px; color: var(--sidebar-text-muted); }
+
+    /* ================= MAIN CONTENT AREA ================= */
+    .main {
+        padding: 24px 32px 50px;
+        background: var(--bg-main);
+        height: 100vh;
+        overflow-y: auto;
+        position: relative;
+    }
+
+    /* BRIGHT FLOATING DECORATIVE BACKGROUND ICONS */
+    .bg-decor-layer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        min-height: 100vh;
+        pointer-events: none;
+        overflow: hidden;
+        z-index: 0;
+    }
+
+    .bg-decor-icon {
+        position: absolute;
+        color: #f28b18;          /* Bright warm orange tone */
+        opacity: 0.35;           /* HIGH BRIGHTNESS VISIBILITY */
+        filter: drop-shadow(0px 4px 10px rgba(242, 139, 24, 0.2));
+    }
+
+    .icon-plane { top: 30px; right: 8%; width: 150px; height: 150px; transform: rotate(-15deg); }
+    .icon-car { top: 280px; left: 3%; width: 140px; height: 140px; transform: rotate(12deg); }
+    .icon-party { bottom: 120px; right: 12%; width: 160px; height: 160px; transform: rotate(-8deg); }
+    .icon-hotel { bottom: 40px; left: 10%; width: 150px; height: 150px; transform: rotate(10deg); }
+    .icon-food { top: 480px; right: 35%; width: 130px; height: 130px; transform: rotate(-18deg); }
+
+    .main-content-layer {
+        position: relative;
+        z-index: 2; /* Content sits above background icons */
+    }
+
+    .top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+    }
+    .top-bar h1 { font-size: 26px; font-weight: 800; }
+    .top-bar .sub { font-size: 12.5px; color: var(--text-muted); font-weight: 500; }
+
+    /* ADD EXPENSE BUTTON */
+    .btn-add-expense {
+        background: var(--orange-gradient);
+        color: #ffffff;
+        font-family: 'Poppins', sans-serif;
+        font-weight: 800;
+        font-size: 14px;
+        padding: 12px 24px;
+        border-radius: 14px;
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 6px 18px rgba(255, 140, 26, 0.35);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-add-expense:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(255, 140, 26, 0.45); }
+
+    /* RULES BANNER ON TOP */
+    .top-rules-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .rule-box {
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(6px);
+        border: 1px solid var(--border-color);
+        border-top: 3px solid var(--orange-primary);
+        border-radius: 12px;
+        padding: 10px 14px;
+        box-shadow: 0 2px 6px rgba(46, 26, 12, 0.02);
+    }
+    .rule-box h4 {
+        font-size: 12px;
+        font-weight: 800;
+        margin-bottom: 2px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .rule-box p {
+        font-size: 11px;
+        color: var(--text-muted);
+        line-height: 1.3;
+    }
+
+    /* ================= 2 EXPENSES PER HORIZONTAL LINE ================= */
+    .expense-feed {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr); /* Exactly 2 columns */
+        gap: 20px;
+    }
+
+    /* PREMIUM REDESIGNED EXPENSE CARD */
+    .expense-card {
+        background: #ffffff;
+        border: 1px solid #f0e6d8;
+        border-radius: 20px;
+        padding: 20px 22px;
+        position: relative;
+        box-shadow: 0 10px 30px rgba(46, 26, 12, 0.05);
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+    }
+
+    .expense-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--orange-primary) 0%, #ffaa4d 100%);
+    }
+
+    .expense-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 16px 36px rgba(255, 140, 26, 0.12);
+        border-color: #ffd8a8;
+    }
+
+    .expense-content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        justify-content: space-between;
+    }
+
+    /* FIXED & UNIFORM HEADER SECTION */
+    .expense-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        padding-bottom: 12px;
+        border-bottom: 1px dashed var(--line-accent);
+        margin-bottom: 16px;
+    }
+
+    .expense-title-area {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .expense-title-area h3 {
+        font-size: 20px;
+        font-weight: 800;
+        color: var(--text-primary);
+        letter-spacing: -0.3px;
+        line-height: 1.2;
+    }
+
+    .expense-tags {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .tag-item {
+        background: #faf4eb;
+        color: #735338;
+        padding: 3px 10px;
+        border-radius: 20px;
+        border: 1px solid #eee2d0;
+        font-size: 11px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    /* Redesigned Total Badge */
+    .expense-total-badge {
+        background: #fff8f0;
+        border: 1.5px solid #ffd3a1;
+        padding: 6px 14px;
+        border-radius: 30px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 2px 8px rgba(255, 140, 26, 0.08);
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .expense-total-badge .label {
+        font-size: 10px;
+        font-weight: 800;
+        color: #a8794c;
+        letter-spacing: 0.5px;
+    }
+
+    .expense-total-badge .val {
+        font-family: 'Poppins', sans-serif;
+        font-size: 18px;
+        font-weight: 900;
+        color: #e06d00;
+        line-height: 1;
+    }
+
+    /* Splits Container */
+    .splits-container {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex-grow: 1;
+    }
+
+    .split-row {
+        background: #fdfbf7;
+        border: 1px solid #f2e7d5;
+        border-radius: 14px;
+        padding: 8px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .split-row:hover {
+        background: #ffffff;
+        border-color: #f2a74c;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+
+    .split-user-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .split-user-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #f5d3ab 0%, #e6b178 100%);
+        color: #3b2310;
+        font-weight: 800;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,0.4);
+    }
+
+    .split-user-text {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #2e1a0c;
+    }
+
+    .split-user-text span {
+        font-weight: 500;
+        color: #8c7360;
+        font-size: 12px;
+        margin: 0 3px;
+    }
+
+    .split-amount-pill {
+        background: #fff3e3;
+        border: 1px solid #f2c794;
+        color: #b85400;
+        font-weight: 800;
+        padding: 2px 9px;
+        border-radius: 8px;
+        font-size: 13px;
+    }
+
+    .split-actions { display: flex; align-items: center; gap: 6px; }
+
+    /* ACTION BUTTONS */
+    .btn-sm {
+        font-family: 'Inter', sans-serif;
+        font-weight: 700;
+        font-size: 12px;
+        padding: 6px 16px;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+    .btn-pay {
+        background: linear-gradient(135deg, #ff8c1a 0%, #e06d00 100%);
+        color: #ffffff;
+        box-shadow: 0 3px 8px rgba(224, 109, 0, 0.25);
+    }
+
+    .btn-pay:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 5px 12px rgba(224, 109, 0, 0.35);
+    }
+
+    .btn-edit {
+        background: #ffffff;
+        color: #4a3424;
+        border: 1.5px solid #e0d0bc;
+    }
+
+    .btn-edit:hover {
+        background: #faf2e8;
+        border-color: #c2aa91;
+    }
+
+    /* DELETE BUTTON */
+    .card-footer {
+        margin-top: 14px;
+        padding-top: 10px;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .btn-delete-card {
+        background: #fff1f1;
+        color: var(--danger-color);
+        border: 1px solid #ffccd1;
+        font-size: 11.5px;
+        font-weight: 700;
+        cursor: pointer;
+        padding: 6px 14px;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .btn-delete-card:hover {
+        background: var(--danger-color);
+        color: #ffffff;
+        border-color: var(--danger-color);
+        box-shadow: 0 4px 12px rgba(230, 57, 70, 0.25);
+    }
+
+    /* RESPONSIVE LAYOUT */
+    @media (max-width: 1100px) {
+        .expense-feed { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 900px) {
+        .shell { grid-template-columns: 1fr; }
+        .sidebar-left { display: none; }
+        .main { padding: 18px 14px; }
+    }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+    {% if group %}
+
+    <!-- LEFT SIDEBAR -->
+    <div class="sidebar-left">
+        <div class="brand">Split<span class="dot">Ease</span></div>
+
+        <a href="../../user_dashboard/" class="back-dash-btn">&larr; Back to Dashboard</a>
+
+        <div>
+            <div class="nav-label">
+                <span>Group Members</span>
+                {% if member %}<span style="color:var(--orange-primary);">({{ member|length }})</span>{% endif %}
+            </div>
+
+            {% if member %}
+            <div class="member-list">
+                {% for m in member %}
+                <div class="member-card">
+                    <div class="m-avatar">{{ m.user.nickname|slice:":1"|upper }}</div>
+                    <div class="m-info">
+                        <div class="m-name">{{ m.user.nickname }}</div>
+                        <div class="m-sub">{{ m.user.email }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
             {% endif %}
-{% endfor %}
-{% endif %}
-<form action="../add_expense/" method="POST">
-                {% csrf_token %}
-                <input type="hidden" name="S1" value="{{group.group_id}}">
-                <button type="submit">Add Expense</button>
-            </form>
-<a href="../../user_dashboard/">BAck TO Dashboard</a>
+        </div>
+    </div>
 
-{% endif %}
 
-<script>
-    window.addEventListener('pageshow', function (event) {
-        if (event.persisted) {
-            window.location.reload();
-        }
-    });
-</script>
+    <div class="main">
+
+
+        <div class="bg-decor-layer">
+
+            <svg class="bg-decor-icon icon-plane" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+            </svg>
+
+
+            <svg class="bg-decor-icon icon-car" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.85 7h10.29l1.04 3H5.81l1.04-3zM19 17H5v-4h14v4z"/>
+                <circle cx="7.5" cy="15" r="1.5"/>
+                <circle cx="16.5" cy="15" r="1.5"/>
+            </svg>
+
+
+            <svg class="bg-decor-icon icon-party" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M2 22l14-5-9-9-5 14zm13.7-16.3c.39-.39 1.02-.39 1.41 0l1.17 1.17c.39.39.39 1.02 0 1.41l-1.17 1.17c-.39.39-1.02.39-1.41 0l-1.17-1.17c-.39-.39-.39-1.02 0-1.41l1.17-1.17zM20 2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm-2 9c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm4 2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1z"/>
+            </svg>
+
+            <!-- 4. Hotel / Building Icon -->
+            <svg class="bg-decor-icon icon-hotel" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 7h-8v14H3V3h16v4zm-2 6h-2v-2h2v2zm0 4h-2v-2h2v2zm-6-8H9V7h2v2zm0 4H9v-2h2v2zm0 4H9v-2h2v2z"/>
+            </svg>
+
+            <!-- 5. Food / Utensils Icon -->
+            <svg class="bg-decor-icon icon-food" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.46 3.92 3.4 4.38V22h2.2v-8.62C10.54 12.92 12 11.12 12 9V2h-1v7zm9-7h-3c-1.1 0-2 .9-2 2v8h2v10h2V2z"/>
+            </svg>
+        </div>
+
+        <!-- MAIN FOREGROUND CONTENT -->
+        <div class="main-content-layer">
+            <!-- Top Header Bar -->
+            <div class="top-bar">
+                <div>
+                    <h1>{{ group.group_name }}</h1>
+                    <div class="sub">Read Rules First!!!</div>
+                </div>
+
+                <form action="../add_expense/" method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="S1" value="{{ group.group_id }}">
+                    <button type="submit" class="btn-add-expense">+ Add Expense</button>
+                </form>
+            </div>
+
+            <div class="top-rules-container">
+                <div class="rule-box">
+                    <h4>💳 Record-Only Tracker</h4>
+                    <p>SplitEase tracks manual records. <b>No payment gateway is integrated</b>.</p>
+                </div>
+                <div class="rule-box">
+                    <h4>✏️ Expenses </h4>
+                    <p>Ensure correct entries to prevent disputes between group members. New Expenses are on Top of the List</p>
+                </div>
+                <div class="rule-box">
+                    <h4>💡 Personal Dashboards</h4>
+                    <p>Individual split fees are mapped directly to member dashboards.</p>
+                </div>
+                <div class="rule-box">
+                    <h4>🛡️ Leader Permissions</h4>
+                    <p>Only group creators have rights to delete whole expense records.</p>
+                </div>
+            </div>
+
+            {% if expense %}
+            <!-- 2 EXPENSES PER ROW CONTAINER -->
+            <div class="expense-feed">
+                {% for m in expense|dictsortreversed:"time" %}
+                <div class="expense-card">
+
+                    <div class="expense-content">
+                        <div>
+                            <!-- Uniform Header Section -->
+                            <div class="expense-header">
+                                <div class="expense-title-area">
+                                    <h3>{{ m.category }}</h3>
+                                    <div class="expense-tags">
+                                        {% if m.location %}
+                                        <span class="tag-item">📍 {{ m.location }}</span>
+                                        {% endif %}
+                                        {% if m.time %}
+                                        <span class="tag-item">🕒 {{ m.time }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <div class="expense-total-badge">
+                                    <span class="label">TOTAL:</span>
+                                    <span class="val">₹{{ m.amount }}</span>
+                                </div>
+                            </div>
+
+                            <!-- Splits -->
+                            <div class="splits-container">
+                                {% for s in m.expensesplit_set.all %}
+                                <div class="split-row">
+                                    <div class="split-user-info">
+                                        <div class="split-user-avatar">{{ s.user.nickname|slice:":1"|upper }}</div>
+                                        <div class="split-user-text">
+                                            {{ s.user.nickname }} <span>needs to pay</span>
+                                            <span class="split-amount-pill">₹{{ s.amount }}</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="split-actions">
+                                        <form action="../payment/" method="post">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="Q1" value="{{ group.group_id }}">
+                                            <input type="hidden" name="Q2" value="{{ m.expense_id }}">
+                                            <input type="hidden" name="Q3" value="{{ s.split_id }}">
+                                            <button type="submit" class="btn-sm btn-pay">Pay</button>
+                                        </form>
+
+                                        <form action="../edit_expense/" method="post">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="A1" value="{{ group.group_id }}">
+                                            <input type="hidden" name="A2" value="{{ s.split_id }}">
+                                            <input type="hidden" name="A3" value="{{ m.expense_id }}">
+                                            <button type="submit" class="btn-sm btn-edit">Edit</button>
+                                        </form>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Footer / Leader Delete Button -->
+                        {% if leader %}
+                        <div class="card-footer">
+                            <form action="../../delete_expense/" method="post" onsubmit="return confirm('Are you sure you want to delete this expense entry?')">
+                                {% csrf_token %}
+                                <input type="hidden" name="D1" value="{{ m.expense_id }}">
+                                <input type="hidden" name="D2" value="{{ group.group_id }}">
+                                <button type="submit" class="btn-delete-card">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                    </svg>
+                                    Delete Expense Entry
+                                </button>
+                            </form>
+                        </div>
+                        {% endif %}
+
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="text-align:center; padding:40px; background:rgba(255,255,255,0.9); border-radius:16px; border:1px dashed var(--border-color); color:var(--text-muted); font-weight:600;">
+                No expenses recorded yet. Click <b>"+ Add Expense"</b> above to log your first payment!
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

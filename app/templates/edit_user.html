@@ -1,11 +1,369 @@
-<h2>Edit your details</h2>
-<form method="POST" action="../edit_user/">
-    {% csrf_token %}
-    <p>nickname:<input type="text" name="T1" value="{{data.nickname}}"></p>
-    <p>City:<input type="text" name="T2" value="{{data.address}}"></p>
-    <p>contact:<input type="text" name="T3" value="{{data.contact}}"></p>
-    <p>upi_id:<input type="text" name="T4" value="{{data.upi_id}}"></p>
-    <p>bio:<input type="text" name="T5" value="{{data.bio}}"></p>
-    <p>Email:{{data.email}}</p>
-    <button type="submit">submit</button>
-</form>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edit Profile — SplitEase</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        /* MAIN MIDDLE SECTION (Light Clean Base) */
+        --bg-main: #ffffff;
+        --border-color: #f5ddb0;
+        --text-primary: #3d2a12;       /* Dark Espresso Titles */
+        --text-body: #5a3d1a;
+        --text-muted: #8a6a45;
+        --card-bg-warm: #fff8ee;       /* Soft Light Cream Cards */
+
+        /* LEFT SIDEBAR (Rich Dark Brown) */
+        --bg-sidebar: #24160a;
+        --sidebar-card-bg: #332010;
+        --sidebar-card-border: #4a311a;
+        --sidebar-text-main: #ffffff;
+        --sidebar-text-muted: #d1b89d;
+
+        /* Accent Colors */
+        --orange-accent: #ff8c1a;    /* Vivid Brand Orange */
+        --danger-color: #ff5252;     /* Red for errors */
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ZERO-SCROLL CORE SETTINGS */
+    html, body {
+        width: 100%;
+        height: 100vh;
+        max-height: 100vh;
+        overflow: hidden; /* Stops page scrolling */
+        font-family: 'Inter', sans-serif;
+        background: var(--bg-main);
+        color: var(--text-body);
+    }
+
+    h1, h2, h3 { font-family: 'Poppins', sans-serif; color: var(--text-primary); }
+
+    /* ================= SHELL ================= */
+    .shell {
+        display: grid;
+        grid-template-columns: 270px 1fr;
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+    }
+
+    /* ================= LEFT SIDEBAR (DARK BROWN) ================= */
+    .sidebar-left {
+        background: var(--bg-sidebar);
+        border-right: 1px solid var(--sidebar-card-border);
+        padding: 24px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        height: 100vh;
+    }
+    .brand {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 800;
+        font-size: 22px;
+        color: var(--sidebar-text-main);
+    }
+    .brand .dot { color: var(--orange-accent); }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--sidebar-card-bg);
+        color: var(--sidebar-text-main);
+        border: 1px solid var(--sidebar-card-border);
+        border-radius: 12px;
+        padding: 10px 14px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.15s ease;
+    }
+    .back-link:hover { border-color: var(--orange-accent); color: var(--orange-accent); }
+
+    .logout-link {
+        margin-top: auto;
+        text-align: center;
+        background: var(--orange-accent);
+        color: #120b04;
+        border: none;
+        border-radius: 12px;
+        padding: 11px;
+        font-weight: 800;
+        font-size: 13px;
+        text-decoration: none;
+        transition: all 0.15s ease;
+    }
+    .logout-link:hover { opacity: 0.9; }
+
+    /* ================= MAIN CONTENT (CENTERED FORM) ================= */
+    .main {
+        padding: 20px 30px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    .form-container {
+        width: 100%;
+        max-width: 520px;
+        background: var(--card-bg-warm);
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        padding: 24px 28px;
+        box-shadow: 0 8px 24px rgba(61, 42, 18, 0.04);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-header {
+        margin-bottom: 16px;
+    }
+    .form-header h2 {
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--text-primary);
+    }
+    .form-header p {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 2px;
+        font-weight: 500;
+    }
+
+    .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-bottom: 10px;
+    }
+
+    .field-group label {
+        font-family: 'Poppins', sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-primary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .field-group input {
+        width: 100%;
+        font-family: 'Inter', sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-primary);
+        background: #ffffff;
+        border: 1.5px solid var(--border-color);
+        border-radius: 10px;
+        padding: 9px 12px;
+        outline: none;
+        transition: all 0.15s ease;
+    }
+
+    .field-group input:focus {
+        border-color: var(--orange-accent);
+        box-shadow: 0 0 0 3px rgba(255, 140, 26, 0.15);
+    }
+
+    .field-group input.invalid {
+        border-color: var(--danger-color);
+    }
+
+    .error-msg {
+        font-size: 11px;
+        color: var(--danger-color);
+        font-weight: 600;
+        display: none;
+        margin-top: 2px;
+    }
+
+    .read-only-box {
+        background: #f7ebda;
+        border: 1.5px solid var(--border-color);
+        border-radius: 10px;
+        padding: 9px 12px;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+
+    .submit-btn {
+        width: 100%;
+        margin-top: 8px;
+        font-family: 'Poppins', sans-serif;
+        font-weight: 800;
+        font-size: 14px;
+        padding: 12px;
+        border-radius: 12px;
+        border: none;
+        background: var(--orange-accent);
+        color: #120b04;
+        cursor: pointer;
+        transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        opacity: 0.95;
+    }
+
+    /* ================= MEDIA QUERIES (RESPONSIVE FIT) ================= */
+    @media (max-width: 900px) {
+        .shell {
+            grid-template-columns: 1fr;
+        }
+        .sidebar-left {
+            display: none; /* Hide sidebar on mobile to prevent scroll */
+        }
+        .main {
+            padding: 16px;
+        }
+        .form-container {
+            max-width: 100%;
+            padding: 20px 18px;
+        }
+    }
+
+    @media (max-height: 650px) {
+        .main { padding: 10px; }
+        .form-container { padding: 14px 18px; }
+        .field-group { margin-bottom: 6px; }
+        .form-header { margin-bottom: 10px; }
+        .form-header h2 { font-size: 18px; }
+        .field-group input, .read-only-box { padding: 6px 10px; font-size: 12px; }
+        .submit-btn { padding: 10px; font-size: 13px; }
+    }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+    <!-- ================= LEFT SIDEBAR (DARK BROWN) ================= -->
+    <div class="sidebar-left">
+        <div class="brand">Split<span class="dot">Ease</span></div>
+        <a href="../user_dashboard/" class="back-link">← Back to Dashboard</a>
+        <a class="logout-link" href="../logout/">Logout</a>
+    </div>
+
+    <!-- ================= MAIN CONTENT AREA ================= -->
+    <div class="main">
+
+        <div class="form-container">
+            <div class="form-header">
+                <h2>Edit Your Details</h2>
+                <p>Update your personal information below</p>
+            </div>
+
+            <form id="editProfileForm" method="POST" action="../edit_user/" novalidate>
+                {% csrf_token %}
+
+                <div class="field-group">
+                    <label for="nickname">Nickname</label>
+                    <input type="text" id="nickname" name="T1" value="{{data.nickname}}">
+                    <span class="error-msg" id="nicknameErr">Nickname is required</span>
+                </div>
+
+                <div class="field-group">
+                    <label for="address">City / Address</label>
+                    <input type="text" id="address" name="T2" value="{{data.address}}">
+                    <span class="error-msg" id="addressErr">City/Address is required</span>
+                </div>
+
+                <div class="field-group">
+                    <label for="contact">Contact Number</label>
+                    <input type="text" id="contact" name="T3" value="{{data.contact}}">
+                    <span class="error-msg" id="contactErr">Please enter a valid 10-digit number</span>
+                </div>
+
+                <div class="field-group">
+                    <label for="upi_id">UPI ID</label>
+                    <input type="text" id="upi_id" name="T4" value="{{data.upi_id}}">
+                    <span class="error-msg" id="upiErr">Valid UPI format (e.g. name@upi) required</span>
+                </div>
+
+                <div class="field-group">
+                    <label for="bio">Bio</label>
+                    <input type="text" id="bio" name="T5" value="{{data.bio}}">
+                </div>
+
+                <div class="field-group">
+                    <label>Email Address</label>
+                    <div class="read-only-box">{{data.email}}</div>
+                </div>
+
+                <button type="submit" class="submit-btn">Save Changes</button>
+            </form>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= JAVASCRIPT VALIDATION ================= -->
+<script>
+document.getElementById('editProfileForm').addEventListener('submit', function(e) {
+    let isValid = true;
+
+    // Elements
+    const nickname = document.getElementById('nickname');
+    const address = document.getElementById('address');
+    const contact = document.getElementById('contact');
+    const upi = document.getElementById('upi_id');
+
+    // Errors
+    const nicknameErr = document.getElementById('nicknameErr');
+    const addressErr = document.getElementById('addressErr');
+    const contactErr = document.getElementById('contactErr');
+    const upiErr = document.getElementById('upiErr');
+
+    // Reset styles
+    [nickname, address, contact, upi].forEach(el => el.classList.remove('invalid'));
+    [nicknameErr, addressErr, contactErr, upiErr].forEach(el => el.style.display = 'none');
+
+    // Nickname Validation
+    if (!nickname.value.trim()) {
+        nickname.classList.add('invalid');
+        nicknameErr.style.display = 'block';
+        isValid = false;
+    }
+
+    // Address Validation
+    if (!address.value.trim()) {
+        address.classList.add('invalid');
+        addressErr.style.display = 'block';
+        isValid = false;
+    }
+
+    // Contact Validation (10 Digits)
+    const phoneRegex = /^[0-9]{10}$/;
+    if (contact.value.trim() && !phoneRegex.test(contact.value.trim())) {
+        contact.classList.add('invalid');
+        contactErr.style.display = 'block';
+        isValid = false;
+    }
+
+    // UPI Validation (Optional standard pattern)
+    const upiRegex = /^[\w.-]+@[\w.-]+$/;
+    if (upi.value.trim() && upi.value.trim() !== "none" && !upiRegex.test(upi.value.trim())) {
+        upi.classList.add('invalid');
+        upiErr.style.display = 'block';
+        isValid = false;
+    }
+
+    if (!isValid) {
+        e.preventDefault(); // Prevents form submission if invalid
+    }
+});
+</script>
+
+</body>
+</html>

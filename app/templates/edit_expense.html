@@ -1,17 +1,291 @@
-<h1>edit Expense</h1>
-<form method="post" action="../edit_expense1/">
-    {% csrf_token %}
-    <input type="hidden" name="A1" value="{{expense.expense_id}}">
-    <input type="hidden" name="A2" value="{{split.split_id}}">
-    <input type="hidden" name="A3" value="{{group.group_id}}">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edit Expense — SplitEase</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg-main: #fcf9f4;            /* Soft Cream Base */
+        --border-color: #f2e2cb;
+        --border-accent: #f5b958;
+        --text-primary: #2e1a0c;       /* Deep Espresso */
+        --text-body: #594231;
+        --text-muted: #8c7360;
+        --card-bg: #ffffff;
 
-    <p>Category<input type="text" name="T1" value="{{expense.category}}"></p>
-    <p>Locations<input type="text" name="T2" value="{{expense.location}}"></p>
-    <p>Total Amount<input type="number" name="T3" value="{{expense.amount}}"></p>
-    <p>{{split.user}} amount:<input type="number" step="0.01" name="T4" value="{{split.amount}}"></p><br>
-    <button type="submit">Save</button>
-</form>
-{{msg}}
-<a href="../../group_dashboard/{{group.group_id}}">Back</a>
+        --orange-primary: #ff8c1a;
+        --orange-gradient: linear-gradient(135deg, #ff8c1a 0%, #e06d00 100%);
+        --orange-soft: #fff6eb;
+    }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    /* NO SCROLL WINDOW */
+    html, body {
+        width: 100%;
+        height: 100vh;
+        max-height: 100vh;
+        overflow: hidden !important;
+        font-family: 'Inter', sans-serif;
+        background: var(--bg-main);
+        color: var(--text-body);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+    }
+
+    h1, h2, h3 { font-family: 'Poppins', sans-serif; color: var(--text-primary); }
+
+    /* ================= BRIGHT FLOATING BACKGROUND ICONS ================= */
+    .bg-decor-layer {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+        overflow: hidden;
+        z-index: 0;
+    }
+
+    .bg-decor-icon {
+        position: absolute;
+        color: #f28b18;          /* Bright warm orange tone */
+        opacity: 0.35;           /* HIGH BRIGHTNESS VISIBILITY */
+        filter: drop-shadow(0px 4px 10px rgba(242, 139, 24, 0.2));
+    }
+
+    .icon-plane { top: 5%; right: 10%; width: 140px; height: 140px; transform: rotate(-15deg); }
+    .icon-car { top: 20%; left: 5%; width: 130px; height: 130px; transform: rotate(12deg); }
+    .icon-party { bottom: 10%; right: 8%; width: 150px; height: 150px; transform: rotate(-8deg); }
+    .icon-hotel { bottom: 8%; left: 8%; width: 140px; height: 140px; transform: rotate(10deg); }
+    .icon-food { top: 50%; right: 28%; width: 120px; height: 120px; transform: rotate(-18deg); }
+
+    /* ================= FORM CARD SHELL ================= */
+    .form-wrapper {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        max-width: 480px;
+        max-height: 92vh;
+        display: flex;
+        flex-direction: column;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border-color);
+        border-radius: 24px;
+        padding: 28px 32px;
+        box-shadow: 0 16px 40px rgba(46, 26, 12, 0.08);
+        overflow-y: auto;
+    }
+
+    .form-wrapper::-webkit-scrollbar { width: 5px; }
+    .form-wrapper::-webkit-scrollbar-track { background: transparent; }
+    .form-wrapper::-webkit-scrollbar-thumb { background: rgba(61, 42, 18, 0.2); border-radius: 4px; }
+
+    .form-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        padding-bottom: 12px;
+        border-bottom: 2px dashed #f2e2cb;
+    }
+
+    .form-header h1 {
+        font-size: 20px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-transform: capitalize;
+    }
+
+    .back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-decoration: none;
+        background: var(--orange-soft);
+        border: 1px solid var(--border-color);
+        padding: 6px 12px;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .back-btn:hover {
+        color: #e06d00;
+        border-color: var(--orange-primary);
+    }
+
+    /* ================= FORM FIELD STYLES ================= */
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 6px;
+    }
+
+    .form-control {
+        width: 100%;
+        font-family: 'Inter', sans-serif;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text-primary);
+        background: #fdfbf7;
+        border: 1.5px solid #ebdcc8;
+        border-radius: 10px;
+        padding: 10px 14px;
+        outline: none;
+        transition: all 0.2s ease;
+    }
+
+    .form-control:focus {
+        background: #ffffff;
+        border-color: var(--orange-primary);
+        box-shadow: 0 0 0 3px rgba(255, 140, 26, 0.15);
+    }
+
+    /* SPECIAL CARD FOR USER SPLIT AMOUNT */
+    .user-split-box {
+        background: var(--orange-soft);
+        border: 1px solid #ffd8a8;
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 20px;
+    }
+
+    .user-split-box label {
+        color: #b85400;
+        font-weight: 800;
+    }
+
+    .user-split-box .form-control {
+        background: #ffffff;
+        border-color: #ffd099;
+    }
+
+    /* ================= SUBMIT BUTTON & MSG ================= */
+    .btn-submit {
+        width: 100%;
+        background: var(--orange-gradient);
+        color: #ffffff;
+        font-family: 'Poppins', sans-serif;
+        font-weight: 800;
+        font-size: 14.5px;
+        padding: 12px;
+        border-radius: 12px;
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 5px 16px rgba(255, 140, 26, 0.35);
+        transition: all 0.2s ease;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 7px 20px rgba(255, 140, 26, 0.45);
+    }
+
+    .alert-msg {
+        margin-top: 14px;
+        padding: 8px 12px;
+        background: #fff3f3;
+        border: 1px solid #ffccd1;
+        border-radius: 8px;
+        color: #d93838;
+        font-size: 12px;
+        font-weight: 700;
+        text-align: center;
+    }
+</style>
+</head>
+<body>
+
+<!-- BRIGHT FLOATING DECORATIVE BACKGROUND ICONS LAYER -->
+<div class="bg-decor-layer">
+    <!-- Airplane Icon -->
+    <svg class="bg-decor-icon icon-plane" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+    </svg>
+
+    <!-- Car Icon -->
+    <svg class="bg-decor-icon icon-car" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.85 7h10.29l1.04 3H5.81l1.04-3zM19 17H5v-4h14v4z"/>
+        <circle cx="7.5" cy="15" r="1.5"/>
+        <circle cx="16.5" cy="15" r="1.5"/>
+    </svg>
+
+    <!-- Party / Popper Icon -->
+    <svg class="bg-decor-icon icon-party" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M2 22l14-5-9-9-5 14zm13.7-16.3c.39-.39 1.02-.39 1.41 0l1.17 1.17c.39.39.39 1.02 0 1.41l-1.17 1.17c-.39.39-1.02.39-1.41 0l-1.17-1.17c-.39-.39-.39-1.02 0-1.41l1.17-1.17zM20 2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm-2 9c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm4 2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1z"/>
+    </svg>
+
+    <!-- Hotel / Building Icon -->
+    <svg class="bg-decor-icon icon-hotel" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M19 7h-8v14H3V3h16v4zm-2 6h-2v-2h2v2zm0 4h-2v-2h2v2zm-6-8H9V7h2v2zm0 4H9v-2h2v2zm0 4H9v-2h2v2z"/>
+    </svg>
+
+    <!-- Food / Utensils Icon -->
+    <svg class="bg-decor-icon icon-food" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.46 3.92 3.4 4.38V22h2.2v-8.62C10.54 12.92 12 11.12 12 9V2h-1v7zm9-7h-3c-1.1 0-2 .9-2 2v8h2v10h2V2z"/>
+    </svg>
+</div>
+
+<!-- FORM CONTAINER CARD -->
+<div class="form-wrapper">
+
+    <div class="form-header">
+        <h1>✏️ Edit Expense</h1>
+        <a href="../../group_dashboard/{{group.group_id}}" class="back-btn">&larr; Back</a>
+    </div>
+
+    <form method="post" action="../edit_expense1/">
+        {% csrf_token %}
+        <input type="hidden" name="A1" value="{{expense.expense_id}}">
+        <input type="hidden" name="A2" value="{{split.split_id}}">
+        <input type="hidden" name="A3" value="{{group.group_id}}">
+
+        <div class="form-group">
+            <label for="T1">Category</label>
+            <input type="text" name="T1" id="T1" class="form-control" value="{{expense.category}}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="T2">Location</label>
+            <input type="text" name="T2" id="T2" class="form-control" value="{{expense.location}}">
+        </div>
+
+        <div class="form-group">
+            <label for="T3">Total Amount (₹)</label>
+            <input type="number" name="T3" id="T3" class="form-control" step="0.01" value="{{expense.amount}}" required>
+        </div>
+
+        <div class="form-group user-split-box">
+            <label for="T4">👤 {{split.user}}'s Split Amount (₹)</label>
+            <input type="number" step="0.01" name="T4" id="T4" class="form-control" value="{{split.amount}}" required>
+        </div>
+
+        <button type="submit" class="btn-submit">Save Changes</button>
+    </form>
+
+    {% if msg %}
+    <div class="alert-msg">
+        {{msg}}
+    </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>
