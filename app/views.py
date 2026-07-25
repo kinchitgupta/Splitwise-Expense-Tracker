@@ -4,6 +4,8 @@ from django.contrib.auth.models import User
 from django.http import HttpResponseRedirect
 from django.shortcuts import render, redirect
 from django.contrib.auth.hashers import make_password, check_password
+from django.utils.text import format_lazy
+
 from .models import *
 
 def index(request):

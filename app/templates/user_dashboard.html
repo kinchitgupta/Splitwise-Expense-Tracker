@@ -631,14 +631,15 @@
 
     </div>
 
-    <!-- ================= RIGHT SIDEBAR (DARK BROWN) ================= -->
     <div class="sidebar-right">
         <div class="nav-label">Transactions</div>
         {% if received %}
         <div class="txn-list">
             {% for r in received %}
             <div class="txn-item">
-                <div class="t-name">{{r.user.nickname}}</div>
+                <div class="t-name">{{r.group.group_name}}</div>
+                <div class="t-line">{{r.expense.category}}</div>
+                <div class="t-line">{{r.user.nickname}}</div>
                 <div class="t-line">Amount: <b>{{r.amount}}</b></div>
                 <div class="t-line">Via: <b>{{r.payment_method}}</b></div>
                 <div class="t-line">{{r.remarks}}</div>
