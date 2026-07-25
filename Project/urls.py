@@ -18,6 +18,7 @@ urlpatterns = [
     path('del_group/',del_group),
     path('join_group/',join_group),
     path('leave_group/',leave_group),
+    path('group_dashboard/approved/',approved),
     path('group_dashboard/<int:group_id>/',group_dashboard),
     path('group_dashboard/add_expense/',add_expense),
     path('group_dashboard/add_expense1/',add_expense1),

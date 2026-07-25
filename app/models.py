@@ -61,6 +61,7 @@ class ExpenseSplit(models.Model):
     expense = models.ForeignKey(Expense,on_delete=models.CASCADE)
     user = models.ForeignKey(UserData,on_delete=models.CASCADE)
     amount = models.DecimalField(max_digits=20, decimal_places=2)
+    approved = models.BooleanField(default=False)
     def __str__(self):
         return f'{self.user.nickname} owns ₹{self.amount}'
 

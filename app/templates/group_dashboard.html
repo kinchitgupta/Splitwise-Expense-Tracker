@@ -522,24 +522,24 @@
         </div>
     </div>
 
-
+    <!-- MAIN CONTENT AREA -->
     <div class="main">
 
-
+        <!-- BRIGHT FLOATING DECORATIVE BACKGROUND ICONS LAYER -->
         <div class="bg-decor-layer">
-
+            <!-- 1. Airplane Icon -->
             <svg class="bg-decor-icon icon-plane" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
             </svg>
 
-
+            <!-- 2. Car Icon -->
             <svg class="bg-decor-icon icon-car" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.85 7h10.29l1.04 3H5.81l1.04-3zM19 17H5v-4h14v4z"/>
                 <circle cx="7.5" cy="15" r="1.5"/>
                 <circle cx="16.5" cy="15" r="1.5"/>
             </svg>
 
-
+            <!-- 3. Party / Popper Icon -->
             <svg class="bg-decor-icon icon-party" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M2 22l14-5-9-9-5 14zm13.7-16.3c.39-.39 1.02-.39 1.41 0l1.17 1.17c.39.39.39 1.02 0 1.41l-1.17 1.17c-.39.39-1.02.39-1.41 0l-1.17-1.17c-.39-.39-.39-1.02 0-1.41l1.17-1.17zM20 2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm-2 9c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm4 2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1z"/>
             </svg>
@@ -571,6 +571,7 @@
                 </form>
             </div>
 
+            <!-- Rules Section (Top) -->
             <div class="top-rules-container">
                 <div class="rule-box">
                     <h4>💳 Record-Only Tracker</h4>
@@ -620,9 +621,15 @@
 
                             <!-- Splits -->
                             <div class="splits-container">
-                                {% for s in m.expensesplit_set.all %}
+                                {% for s in m.expensesplit_set.all|dictsort:"approved" %}
                                 <div class="split-row">
                                     <div class="split-user-info">
+                                        <form action="../approved/" method="post" style="display:inline;">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="A1" value="{{ group.group_id }}">
+                                            <input type="hidden" name="A2" value="{{ s.split_id }}">
+                                            <input type="checkbox" onchange="this.form.submit()" {% if s.approved %}checked{% endif %}>
+                                        </form>
                                         <div class="split-user-avatar">{{ s.user.nickname|slice:":1"|upper }}</div>
                                         <div class="split-user-text">
                                             {{ s.user.nickname }} <span>needs to pay</span>

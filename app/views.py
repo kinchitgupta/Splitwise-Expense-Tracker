@@ -261,6 +261,24 @@ def group_dashboard(request,group_id):
     else:
         return HttpResponseRedirect('../autherror/')
 
+def approved(request):
+    if request.session.has_key('usertype'):
+        user = request.session['usertype']
+        if user == 'user':
+            if request.method == "POST":
+                gid = request.POST['A1']
+                sid = request.POST['A2']
+
+                obj = ExpenseSplit.objects.get(split_id=sid)
+                obj.approved = not obj.approved
+                obj.save()
+
+                return HttpResponseRedirect(f'../../group_dashboard/{gid}')
+            return None
+        else:
+            return HttpResponseRedirect('../autherror/')
+    else:
+        return HttpResponseRedirect('../autherror/')
 
 def add_expense(request):
     if request.session.has_key('usertype'):
