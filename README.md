@@ -2,7 +2,9 @@
 
 A Django-based group expense tracker where members can create groups, log shared expenses, split them equally or custom, approve individual shares, edit/delete records, and track payments — built as a full-stack learning project.
 
-## Live Demo https: https://kinchit.pythonanywhere.com/
+## Live Demo
+
+[https://kinchit.pythonanywhere.com/](https://kinchit.pythonanywhere.com/)
 
 ## Features
 
