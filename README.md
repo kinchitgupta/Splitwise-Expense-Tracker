@@ -2,6 +2,8 @@
 
 A Django-based group expense tracker where members can create groups, log shared expenses, split them equally or custom, approve individual shares, edit/delete records, and track payments — built as a full-stack learning project.
 
+## Live Demo https: https://kinchit.pythonanywhere.com/
+
 ## Features
 
 - Session-based authentication with hashed passwords (PBKDF2 via Django's `make_password` / `check_password`)
