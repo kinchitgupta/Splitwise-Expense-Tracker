@@ -212,6 +212,39 @@
         .stat .num { font-size: 22px; }
         .step, .feature-card { padding: 18px; }
     }
+
+    /* Tiny/older phones (SE-class, 320px) */
+    @media (max-width: 320px) {
+        nav { padding: 16px 16px; }
+        .hero { margin: 0 12px; padding: 36px 16px; }
+        .hero-text h1 { font-size: 24px; }
+        .hero-text p { font-size: 14px; }
+    }
+
+    /* Phones in landscape orientation - hero was designed for portrait scroll,
+       shrink the coin visual so it doesn't push CTAs off-screen */
+    @media (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
+        .hero { padding: 30px 30px; }
+        .split-visual { display: none; } /* decorative only, saves vertical space */
+        .hero-text h1 { font-size: 30px; }
+    }
+
+    /* Touch devices - bigger tap targets, disable hover-only lift effects */
+    @media (hover: none) and (pointer: coarse) {
+        nav .nav-links a, .hero-ctas a { padding: 14px 24px; }
+        .hero-ctas a:hover, .feature-card:hover, nav .nav-links a:hover { transform: none; }
+    }
+
+    /* Safe-area insets for notched devices */
+    @media (max-width: 900px) {
+        nav { padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right)); }
+        footer { padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .hero-text, .split-visual, .coin { animation: none; opacity: 1; }
+        .feature-card, .hero-ctas a, nav .nav-links a { transition: none; }
+    }
 </style>
 </head>
 <body>

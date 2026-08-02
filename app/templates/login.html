@@ -271,6 +271,54 @@
         .divider { margin: 14px 0 12px; }
         .home-btn { margin-top: 16px; }
     }
+
+    /* Tiny/older phones (SE-class, 320px) */
+    @media (max-width: 320px) {
+        .form-side { padding: 18px 12px; }
+        .form-side h1 { font-size: 20px; }
+        .field label { font-size: 10px; }
+        .field input { padding: 10px; font-size: 12.5px; }
+        .row-between a { font-size: 11px; }
+    }
+
+    /* Phones in landscape orientation - short + wide, needs compact vertical rhythm */
+    @media (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
+        body { flex-direction: row; }
+        .form-side { width: 100%; padding: 16px 30px; justify-content: flex-start; overflow-y: auto; max-height: 100vh; }
+        .brand { margin-bottom: 10px; }
+        .form-side h1 { font-size: 22px; margin-bottom: 2px; }
+        .form-side .sub { margin-bottom: 10px; }
+        .field { margin-bottom: 8px; }
+        .home-btn { margin-top: 12px; }
+    }
+
+    /* Touch devices - bigger tap targets, no hover-dependent affordances */
+    @media (hover: none) and (pointer: coarse) {
+        .field input { padding: 14px 16px; font-size: 16px; } /* 16px prevents iOS auto-zoom on focus */
+        button[type="submit"] { padding: 16px; }
+        .row-between a, .home-link { padding: 4px 0; } /* larger tap area */
+        button[type="submit"]:hover, .home-btn:hover { transform: none; } /* no hover flicker on tap */
+    }
+
+    /* Devices with a notch / rounded corners - respect safe areas */
+    @media (max-width: 900px) {
+        .form-side {
+            padding-left: max(26px, env(safe-area-inset-left));
+            padding-right: max(26px, env(safe-area-inset-right));
+            padding-bottom: max(40px, env(safe-area-inset-bottom));
+        }
+    }
+
+    /* Use dynamic viewport height on mobile so the mobile browser's address bar
+       doesn't clip content when it shows/hides */
+    @media (max-width: 900px) {
+        html, body { min-height: 100dvh; }
+    }
+
+    /* Respect reduced-motion preference on mobile */
+    @media (prefers-reduced-motion: reduce) {
+        button[type="submit"], .home-btn { transition: none; }
+    }
 </style>
 </head>
 <body>

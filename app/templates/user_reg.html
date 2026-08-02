@@ -287,6 +287,45 @@
         .brand { margin-bottom: 8px; }
         .field { margin-bottom: 6px; }
     }
+
+    /* Tiny/older phones (SE-class, 320px) */
+    @media (max-width: 320px) {
+        .form-side { padding: 18px 12px; }
+        .form-side h1 { font-size: 18px; }
+        .field label { font-size: 9.5px; }
+        .field input { padding: 9px 10px; font-size: 12.5px; }
+    }
+
+    /* Phones in landscape orientation - compact everything, allow scroll */
+    @media (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
+        .form-side { padding: 16px 24px; }
+        .brand { margin-bottom: 8px; }
+        .form-side h1 { font-size: 20px; }
+        .form-side .sub { margin-bottom: 10px; }
+        .field { margin-bottom: 6px; }
+        .divider { margin: 10px 0 8px; }
+    }
+
+    /* Touch devices - bigger tap targets, 16px inputs prevent iOS auto-zoom */
+    @media (hover: none) and (pointer: coarse) {
+        .field input { padding: 12px 13px; font-size: 16px; }
+        button[type="submit"] { padding: 14px; }
+        button[type="submit"]:hover, .home-btn:hover { transform: none; }
+    }
+
+    /* Safe-area insets for notched devices */
+    @media (max-width: 900px) {
+        .form-side {
+            padding-left: max(26px, env(safe-area-inset-left));
+            padding-right: max(26px, env(safe-area-inset-right));
+            padding-bottom: max(30px, env(safe-area-inset-bottom));
+        }
+        html, body { min-height: 100dvh; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        button[type="submit"], .home-btn { transition: none; }
+    }
 </style>
 </head>
 <body>
