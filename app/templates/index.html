@@ -2,6 +2,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SplitTrack — Split bills, not friendships</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -144,6 +145,16 @@
     }
     .footer-bottom .socials a { text-decoration:none; margin-left:14px; font-size:16px; color:#a3855e; }
 
+    /* ================= MEDIA QUERIES ================= */
+
+    /* Small laptops */
+    @media (max-width: 1000px) {
+        nav { padding: 22px 40px; }
+        .hero { margin: 0 30px; padding: 60px 50px; }
+        .hero-text h1 { font-size: 44px; }
+    }
+
+    /* Tablets */
     @media (max-width: 900px) {
         .hero { padding: 60px 40px; }
         .hero-text h1 { font-size: 42px; }
@@ -151,6 +162,7 @@
         .feature-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
     }
 
+    /* Tablets portrait / large phones */
     @media (max-width: 800px) {
         .hero { flex-direction: column; margin: 0 20px; padding: 50px 24px; text-align: center; }
         .hero-text { max-width: 100%; }
@@ -162,6 +174,14 @@
         .split-visual { margin: 0 auto; }
     }
 
+    /* Medium phones */
+    @media (max-width: 600px) {
+        .hero-text h1 { font-size: 36px; }
+        .hero-text p { font-size: 16px; }
+        .how h2, .features h2 { font-size: 26px; }
+    }
+
+    /* Small phones */
     @media (max-width: 480px) {
         nav { flex-direction: column; gap: 12px; }
         nav .nav-links { display: flex; gap: 8px; }
@@ -182,6 +202,15 @@
         .footer-grid { flex-direction: column; gap: 24px; }
         .footer-bottom { flex-direction: column; align-items: flex-start; gap: 12px; }
         .footer-bottom .socials { margin-top: 4px; }
+    }
+
+    /* Extra small phones */
+    @media (max-width: 360px) {
+        .hero-text h1 { font-size: 28px; }
+        .hero-text .eyebrow { font-size: 11px; }
+        .hero-ctas a { padding: 12px 20px; font-size: 14px; }
+        .stat .num { font-size: 22px; }
+        .step, .feature-card { padding: 18px; }
     }
 </style>
 </head>

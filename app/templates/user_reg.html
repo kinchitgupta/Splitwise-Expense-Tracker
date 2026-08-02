@@ -2,6 +2,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sign up — SplitEase</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -237,6 +238,15 @@
         flex-shrink: 0;
     }
 
+    /* ================= MEDIA QUERIES ================= */
+
+    /* Small laptops */
+    @media (max-width: 1100px) {
+        .form-side { padding: 24px 40px; }
+        .info-overlay h2 { font-size: 23px; }
+    }
+
+    /* Tablets - stack layout, hide visual side */
     @media (max-width: 900px) {
         html, body { overflow: auto; }
         body { flex-direction: column; height: auto; min-height: 100vh; }
@@ -244,6 +254,12 @@
         .visual-side { display: none; }
     }
 
+    /* Medium phones */
+    @media (max-width: 600px) {
+        .form-side h1 { font-size: 22px; }
+    }
+
+    /* Small phones */
     @media (max-width: 480px) {
         .form-side { padding: 28px 18px; }
         .brand { font-size: 18px; margin-bottom: 24px; }
@@ -254,6 +270,22 @@
         button[type="submit"] { padding: 13px; font-size: 14px; }
         .home-btn { width: 100%; justify-content: center; }
         .divider { margin: 20px 0 14px; }
+    }
+
+    /* Extra small phones */
+    @media (max-width: 360px) {
+        .form-side { padding: 22px 14px; }
+        .form-side h1 { font-size: 20px; }
+        .brand { font-size: 16px; margin-bottom: 20px; }
+        .field label { font-size: 10px; }
+        .field input { padding: 10px 11px; font-size: 13px; }
+    }
+
+    /* Short viewports (landscape phones) */
+    @media (max-height: 650px) and (min-width: 901px) {
+        .form-side { padding: 16px 60px; }
+        .brand { margin-bottom: 8px; }
+        .field { margin-bottom: 6px; }
     }
 </style>
 </head>

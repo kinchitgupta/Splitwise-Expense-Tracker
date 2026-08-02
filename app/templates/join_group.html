@@ -29,7 +29,7 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    /* ZERO-SCROLL CORE SETTINGS */
+    /* ZERO-SCROLL CORE SETTINGS (desktop) */
     html, body {
         width: 100%;
         height: 100vh;
@@ -100,6 +100,11 @@
         transition: all 0.15s ease;
     }
     .logout-link:hover { opacity: 0.9; }
+
+    /* ================= MOBILE TOPBAR (hidden on desktop) ================= */
+    .mobile-topbar {
+        display: none;
+    }
 
     /* ================= MAIN CONTENT & LARGE BACKGROUND ICONS ================= */
     .main {
@@ -261,15 +266,82 @@
     }
 
     /* ================= MEDIA QUERIES ================= */
+
+    /* Small laptops / tablets landscape */
+    @media (max-width: 1000px) {
+        .shell { grid-template-columns: 230px 1fr; }
+        .bg-icon { font-size: 48px; }
+    }
+
+    /* Tablets - collapse sidebar, show a slim mobile topbar instead */
     @media (max-width: 900px) {
-        .shell { grid-template-columns: 1fr; }
+        html, body { height: auto; max-height: none; overflow: auto; }
+        .shell {
+            grid-template-columns: 1fr;
+            height: auto;
+            min-height: 100vh;
+        }
         .sidebar-left { display: none; }
-        .main { padding: 16px; }
+
+        .mobile-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            background: var(--bg-sidebar);
+        }
+        .mobile-topbar .brand { font-size: 18px; }
+        .mobile-topbar-links { display: flex; gap: 8px; }
+        .mobile-topbar-links a {
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 10px;
+        }
+        .mobile-topbar-links .back-link {
+            background: var(--sidebar-card-bg);
+            color: var(--sidebar-text-main);
+            border: 1px solid var(--sidebar-card-border);
+        }
+        .mobile-topbar-links .logout-link {
+            background: var(--orange-accent);
+            color: #120b04;
+        }
+
+        .main { padding: 30px 16px; min-height: calc(100vh - 60px); }
         .form-container { max-width: 100%; padding: 24px 20px; }
         .bg-icon { font-size: 42px; opacity: 0.25; }
     }
 
-    @media (max-height: 650px) {
+    /* Medium phones */
+    @media (max-width: 600px) {
+        .form-header h2 { font-size: 20px; }
+        .bg-icon { display: none; } /* avoid clutter on small screens */
+    }
+
+    /* Small phones */
+    @media (max-width: 480px) {
+        .main { padding: 20px 12px; }
+        .form-container { padding: 20px 16px; border-radius: 16px; }
+        .form-header h2 { font-size: 18px; }
+        .form-header p { font-size: 11px; }
+        .field-group input { padding: 9px 12px; font-size: 12.5px; }
+        .submit-btn { padding: 11px; font-size: 13px; }
+        .mobile-topbar { padding: 12px 14px; }
+        .mobile-topbar .brand { font-size: 16px; }
+        .mobile-topbar-links a { padding: 7px 10px; font-size: 11px; }
+    }
+
+    /* Extra small phones */
+    @media (max-width: 360px) {
+        .form-container { padding: 18px 14px; }
+        .form-header h2 { font-size: 16px; }
+        .field-group label { font-size: 10px; }
+    }
+
+    /* Short viewports (landscape phones / small laptops) — desktop layout only */
+    @media (max-height: 650px) and (min-width: 901px) {
         .main { padding: 10px; }
         .form-container { padding: 20px; }
         .field-group { margin-bottom: 10px; }
@@ -285,17 +357,26 @@
 
 <div class="shell">
 
-    <!-- ================= LEFT SIDEBAR (DARK BROWN) ================= -->
+    <!-- ================= LEFT SIDEBAR (DARK BROWN, desktop only) ================= -->
     <div class="sidebar-left">
         <div class="brand">Split<span class="dot">Ease</span></div>
         <a href="../user_dashboard/" class="back-link">← Back to Dashboard</a>
         <a class="logout-link" href="../logout/">Logout</a>
     </div>
 
+    <!-- ================= MOBILE TOPBAR (shown ≤900px) ================= -->
+    <div class="mobile-topbar">
+        <div class="brand">Split<span class="dot">Ease</span></div>
+        <div class="mobile-topbar-links">
+            <a href="../user_dashboard/" class="back-link">← Dashboard</a>
+            <a class="logout-link" href="../logout/">Logout</a>
+        </div>
+    </div>
+
     <!-- ================= MAIN CONTENT AREA ================= -->
     <div class="main">
 
-        <!-- LARGE & HIGH VISIBILITY DECORATIVE ICONS -->
+        <!-- LARGE & HIGH VISIBILITY DECORATIVE ICONS (hidden on small screens) -->
         <div class="bg-icon bg-icon-1">✈️</div>
         <div class="bg-icon bg-icon-2">🔑</div>
         <div class="bg-icon bg-icon-3">🏖️</div>
